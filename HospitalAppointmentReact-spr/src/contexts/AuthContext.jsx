@@ -3,148 +3,94 @@ import authService from "../services/authService";
 import { getToken, setToken, removeToken } from "../utils/token";
 import { getUserRole } from "../utils/jwt";
 
-
 export const AuthContext = createContext();
 
-
 export const AuthProvider = ({ children }) => {
+  const [token, setUserToken] = useState(null);
+  const [user, setUser] = useState(null);
+  const [role, setRole] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-    const [token, setUserToken] = useState(null);
-    const [user, setUser] = useState(null);
-    const [role, setRole] = useState(null);
-    const [loading, setLoading] = useState(true);
+  const getUserFromToken = (jwt) => {
+    const payload = JSON.parse(atob(jwt.split(".")[1]));
 
+    const userRole = getUserRole(jwt);
 
-    // Load user when app starts
-  useEffect(()=>{
+    return {
+      userId: payload.userId,
+      email: payload.sub,
+      role: payload.role,
+    };
+  };
 
+  // Load user when app starts
+  useEffect(() => {
     const savedToken = getToken();
 
+    if (savedToken) {
+      setUserToken(savedToken);
 
-    if(savedToken){
+      const userData = getUserFromToken(savedToken);
 
-        setUserToken(savedToken);
-
-
-        const userRole = getUserRole(savedToken);
-
-        setRole(userRole);
-
-
-        const payload = JSON.parse(
-            atob(savedToken.split(".")[1])
-        );
-
-
-        const userData = {
-
-            userId:
-            payload[
-            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"
-            ],
-
-
-            email:
-            payload[
-            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"
-            ],
-
-
-            role:userRole
-
-        };
-
-
-        setUser(userData);
-
-
+      setUser(userData);
+      setRole(userData.role);
     }
 
-
     setLoading(false);
+  }, []);
 
-
-},[]);
-
-
-
-    // Login
-const login = async (email, password) => {
-
+  // Login
+  const login = async (email, password) => {
     const response = await authService.login({
-        email,
-        password,
+      email,
+      password,
     });
 
-    const token = response.data.token;
+    const jwt = response.token;
 
-    setToken(token);
-    setUserToken(token);
+    setToken(jwt);
+    setUserToken(jwt);
 
-    const userRole = getUserRole(token);
-
-    setRole(userRole);
-
-    const userData = {
-        email,
-        role: userRole,
-    };
+    const userData = getUserFromToken(jwt);
 
     setUser(userData);
+    setRole(userData.role);
 
     localStorage.setItem("user", JSON.stringify(userData));
 
-    return response.data;
-};
+    return response;
+  };
 
+  // Register
+  const register = async (userData) => {
+    return await authService.register(userData);
+  };
 
+  // Logout
+  const logout = () => {
+    removeToken();
 
-    // Register
-    const register = async (userData) => {
+    localStorage.removeItem("user");
 
-        const response = await authService.register(userData);
+    setUserToken(null);
+    setUser(null);
+    setRole(null);
+  };
 
-        return response.data;
-
-    };
-
-
-
-    // Logout
-    const logout = () => {
-
-        removeToken();
-
-        localStorage.removeItem("user");
-
-
-        setUserToken(null);
-        setUser(null);
-        setRole(null);
-
-    };
-
-
-
-    return (
-
-        <AuthContext.Provider
-        value={{
-            token,
-            user,
-            role,
-            loading,
-            login,
-            register,
-            logout,
-            isAuthenticated: !!token,
-        }}
-        >
-
-            {children}
-
-        </AuthContext.Provider>
-
-    );
-
+  return (
+    <AuthContext.Provider
+      value={{
+        token,
+        user,
+        role,
+        loading,
+        login,
+        register,
+        logout,
+        isAuthenticated: !!token,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 };

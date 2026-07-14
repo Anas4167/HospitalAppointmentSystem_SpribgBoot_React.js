@@ -15,6 +15,7 @@ import {
 import { ModeToggle } from "../components/ModeToggle";
 import useAuth from "../hooks/useAuth";
 import { ROLE_COLORS } from "../constants/roles";
+import { getToken } from "../utils/token";
 
 
 const Navbar = () => {
@@ -34,7 +35,10 @@ const Navbar = () => {
     isAuthenticated,
     logout
   } = useAuth();
-  console.log("Navbar user:", user);
+console.log("User:", user);
+console.log("Role:", role);
+console.log("Authenticated:", isAuthenticated);
+console.log("Token:", getToken());
 
 
 

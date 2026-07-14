@@ -9,9 +9,9 @@ import {
 } from 'lucide-react'
 
 export const ROLES = {
-    ADMIN: "Admin",
-    DOCTOR: "Doctor",
-    PATIENT: "Patient",
+  ADMIN: "ADMIN",
+  DOCTOR: "DOCTOR",
+  PATIENT: "PATIENT",
 };
 
 export const NAV_ITEMS = [

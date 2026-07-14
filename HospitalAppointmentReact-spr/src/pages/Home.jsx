@@ -20,6 +20,7 @@ const Home = () => {
       <Doctors />
 
       <Testimonials />
+      
 
     </div>
   );
