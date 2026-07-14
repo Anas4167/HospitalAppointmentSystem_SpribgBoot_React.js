@@ -1,0 +1,128 @@
+package com.example.HospitalAppointmentSystem.service;
+
+import com.example.HospitalAppointmentSystem.dto.doctor.DoctorRequestDTO;
+import com.example.HospitalAppointmentSystem.dto.doctor.DoctorResponseDTO;
+import com.example.HospitalAppointmentSystem.entity.Department;
+import com.example.HospitalAppointmentSystem.entity.Doctor;
+import com.example.HospitalAppointmentSystem.repository.DepartmentRepository;
+import com.example.HospitalAppointmentSystem.repository.DoctorRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class DoctorService {
+
+    private final DoctorRepository doctorRepository;
+    private final DepartmentRepository departmentRepository;
+
+    @Transactional
+    public DoctorResponseDTO createDoctor(DoctorRequestDTO dto) {
+
+        if (doctorRepository.existsByEmail(dto.getEmail())) {
+            throw new IllegalArgumentException("Doctor email already exists.");
+        }
+
+        Department department = departmentRepository.findById(dto.getDepartmentId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Department not found."));
+
+        Doctor doctor = Doctor.builder()
+                .doctorName(dto.getDoctorName())
+                .email(dto.getEmail())
+                .phone(dto.getPhone())
+                .gender(dto.getGender())
+                .specialization(dto.getSpecialization())
+                .consultationFee(dto.getConsultationFee())
+                .availableDay(dto.getAvailableDay())
+                .startTime(dto.getStartTime())
+                .endTime(dto.getEndTime())
+                .department(department)
+                .build();
+
+        doctorRepository.save(doctor);
+
+        return mapToResponse(doctor);
+    }
+
+    public List<DoctorResponseDTO> getAllDoctors() {
+
+        return doctorRepository.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    public DoctorResponseDTO getDoctorById(Long id) {
+
+        Doctor doctor = doctorRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Doctor not found."));
+
+        return mapToResponse(doctor);
+    }
+
+    @Transactional
+    public DoctorResponseDTO updateDoctor(Long id, DoctorRequestDTO dto) {
+
+        Doctor doctor = doctorRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Doctor not found."));
+
+        Department department = departmentRepository.findById(dto.getDepartmentId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Department not found."));
+
+        if (!doctor.getEmail().equals(dto.getEmail())
+                && doctorRepository.existsByEmail(dto.getEmail())) {
+
+            throw new IllegalArgumentException("Doctor email already exists.");
+        }
+
+        doctor.setDoctorName(dto.getDoctorName());
+        doctor.setEmail(dto.getEmail());
+        doctor.setPhone(dto.getPhone());
+        doctor.setGender(dto.getGender());
+        doctor.setSpecialization(dto.getSpecialization());
+        doctor.setConsultationFee(dto.getConsultationFee());
+        doctor.setAvailableDay(dto.getAvailableDay());
+        doctor.setStartTime(dto.getStartTime());
+        doctor.setEndTime(dto.getEndTime());
+        doctor.setDepartment(department);
+
+        doctorRepository.save(doctor);
+
+        return mapToResponse(doctor);
+    }
+
+    @Transactional
+    public void deleteDoctor(Long id) {
+
+        Doctor doctor = doctorRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Doctor not found."));
+
+        doctorRepository.delete(doctor);
+    }
+
+    private DoctorResponseDTO mapToResponse(Doctor doctor) {
+
+        return DoctorResponseDTO.builder()
+                .doctorId(doctor.getDoctorId())
+                .doctorName(doctor.getDoctorName())
+                .email(doctor.getEmail())
+                .phone(doctor.getPhone())
+                .gender(doctor.getGender())
+                .specialization(doctor.getSpecialization())
+                .consultationFee(doctor.getConsultationFee())
+                .availableDay(doctor.getAvailableDay())
+                .startTime(doctor.getStartTime())
+                .endTime(doctor.getEndTime())
+                .departmentId(doctor.getDepartment().getDepartmentId())
+                .departmentName(doctor.getDepartment().getDepartmentName())
+                .build();
+    }
+}

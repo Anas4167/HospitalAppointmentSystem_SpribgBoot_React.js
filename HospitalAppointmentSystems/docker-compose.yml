@@ -1,0 +1,48 @@
+services:
+
+  postgres:
+
+    container_name: postgres_container
+
+    image: postgres:16
+
+    restart: always
+
+    environment:
+
+      POSTGRES_USER: root
+
+      POSTGRES_PASSWORD: root
+
+      POSTGRES_DB: hospitaldb
+
+    ports:
+
+      - "5432:5432"
+
+    volumes:
+
+      - postgres_data:/var/lib/postgresql/data
+
+
+  pgadmin:
+
+    image: dpage/pgadmin4
+
+    container_name: pgadmin4_container
+
+    restart: always
+
+    environment:
+
+      PGADMIN_DEFAULT_EMAIL: admin@hospital.com
+
+      PGADMIN_DEFAULT_PASSWORD: root
+
+    ports:
+
+      - "5050:80"
+
+volumes:
+
+  postgres_data:
