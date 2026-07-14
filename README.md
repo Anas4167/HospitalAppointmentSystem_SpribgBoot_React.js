@@ -301,17 +301,6 @@ Each role has different permissions based on the application's authorization rul
 
 ---
 
-## Future Improvements
-
-- Email Notifications
-- SMS Appointment Reminders
-- Doctor Availability Calendar
-- Medical Records Module
-- Online Payment Integration
-- Reports and Analytics Dashboard
-
----
-
 ## License
 
 This project was developed for educational purposes.
