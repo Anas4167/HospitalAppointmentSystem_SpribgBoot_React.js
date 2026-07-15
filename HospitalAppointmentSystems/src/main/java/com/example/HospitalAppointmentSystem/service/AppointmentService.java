@@ -7,6 +7,8 @@ import com.example.HospitalAppointmentSystem.entity.Doctor;
 import com.example.HospitalAppointmentSystem.entity.Patient;
 import com.example.HospitalAppointmentSystem.enums.AppointmentStatus;
 import com.example.HospitalAppointmentSystem.enums.PaymentStatus;
+import com.example.HospitalAppointmentSystem.exception.BadRequestException;
+import com.example.HospitalAppointmentSystem.exception.ResourceNotFoundException;
 import com.example.HospitalAppointmentSystem.repository.AppointmentRepository;
 import com.example.HospitalAppointmentSystem.repository.DoctorRepository;
 import com.example.HospitalAppointmentSystem.repository.PatientRepository;
@@ -15,7 +17,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -31,27 +35,13 @@ public class AppointmentService {
 
         Patient patient = patientRepository.findById(dto.getPatientId())
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Patient not found."));
+                        new ResourceNotFoundException("Patient not found."));
 
         Doctor doctor = doctorRepository.findById(dto.getDoctorId())
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Doctor not found."));
+                        new ResourceNotFoundException("Doctor not found."));
 
-        if (dto.getPaymentFee().compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Payment fee cannot be negative.");
-        }
-
-        boolean alreadyBooked =
-                appointmentRepository.existsByDoctorDoctorIdAndAppointmentDate(
-                        doctor.getDoctorId(),
-                        dto.getAppointmentDate()
-                );
-
-        if (alreadyBooked) {
-            throw new IllegalArgumentException(
-                    "Doctor already has an appointment at this time."
-            );
-        }
+        validateAppointment(dto, doctor, null);
 
         Appointment appointment = Appointment.builder()
                 .patient(patient)
@@ -59,16 +49,12 @@ public class AppointmentService {
                 .appointmentDate(dto.getAppointmentDate())
                 .reason(dto.getReason())
                 .paymentFee(dto.getPaymentFee())
-                .paymentStatus(
-                        dto.getPaymentStatus() == null
-                                ? PaymentStatus.Pending
-                                : dto.getPaymentStatus()
-                )
-                .status(
-                        dto.getStatus() == null
-                                ? AppointmentStatus.Pending
-                                : dto.getStatus()
-                )
+                .paymentStatus(dto.getPaymentStatus() == null
+                        ? PaymentStatus.Pending
+                        : dto.getPaymentStatus())
+                .status(dto.getStatus() == null
+                        ? AppointmentStatus.Pending
+                        : dto.getStatus())
                 .createdDate(LocalDateTime.now())
                 .build();
 
@@ -89,44 +75,27 @@ public class AppointmentService {
 
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Appointment not found."));
+                        new ResourceNotFoundException("Appointment not found."));
 
         return mapToResponse(appointment);
     }
 
     @Transactional
-    public AppointmentResponseDTO updateAppointment(Long id,
-                                                    AppointmentRequestDTO dto) {
+    public AppointmentResponseDTO updateAppointment(Long id, AppointmentRequestDTO dto) {
 
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Appointment not found."));
+                        new ResourceNotFoundException("Appointment not found."));
 
         Patient patient = patientRepository.findById(dto.getPatientId())
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Patient not found."));
+                        new ResourceNotFoundException("Patient not found."));
 
         Doctor doctor = doctorRepository.findById(dto.getDoctorId())
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Doctor not found."));
+                        new ResourceNotFoundException("Doctor not found."));
 
-        if (dto.getPaymentFee().compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Payment fee cannot be negative.");
-        }
-
-        boolean alreadyBooked =
-                appointmentRepository
-                        .existsByDoctorDoctorIdAndAppointmentDateAndAppointmentIdNot(
-                                doctor.getDoctorId(),
-                                dto.getAppointmentDate(),
-                                id
-                        );
-
-        if (alreadyBooked) {
-            throw new IllegalArgumentException(
-                    "Doctor already has an appointment at this time."
-            );
-        }
+        validateAppointment(dto, doctor, id);
 
         appointment.setPatient(patient);
         appointment.setDoctor(doctor);
@@ -152,10 +121,71 @@ public class AppointmentService {
 
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Appointment not found."));
+                        new ResourceNotFoundException("Appointment not found."));
 
         appointmentRepository.delete(appointment);
     }
+
+    // Validation
+
+    private void validateAppointment(AppointmentRequestDTO dto,
+                                     Doctor doctor,
+                                     Long appointmentId) {
+
+        if (dto.getAppointmentDate().isBefore(LocalDateTime.now())) {
+            throw new BadRequestException(
+                    "Appointment date cannot be in the past.");
+        }
+
+        if (dto.getPaymentFee().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BadRequestException(
+                    "Payment fee must be greater than zero.");
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+        String doctorAvailableDate = doctor.getAvailableDate().format(formatter);
+        String appointmentDate = dto.getAppointmentDate().format(formatter);
+
+        if (!doctorAvailableDate.equals(appointmentDate)) {
+            throw new BadRequestException("Doctor is not available on this date and time.");
+        }
+
+        if (dto.getAppointmentDate().toLocalTime().isBefore(doctor.getStartTime())
+                || dto.getAppointmentDate().toLocalTime().isAfter(doctor.getEndTime())) {
+
+            throw new BadRequestException(
+                    "Appointment time is outside the doctor's working hours.");
+        }
+
+        boolean alreadyBooked;
+
+        if (appointmentId == null) {
+
+            alreadyBooked =
+                    appointmentRepository.existsByDoctorDoctorIdAndAppointmentDate(
+                            doctor.getDoctorId(),
+                            dto.getAppointmentDate());
+
+        } else {
+
+            alreadyBooked =
+                    appointmentRepository
+                            .existsByDoctorDoctorIdAndAppointmentDateAndAppointmentIdNot(
+                                    doctor.getDoctorId(),
+                                    dto.getAppointmentDate(),
+                                    appointmentId);
+        }
+
+        if (alreadyBooked) {
+            throw new BadRequestException(
+                    "Doctor already has an appointment at this time.");
+        }
+    }
+
+    // ===========================
+    // Mapper
+    // ===========================
 
     private AppointmentResponseDTO mapToResponse(Appointment appointment) {
 

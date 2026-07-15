@@ -46,6 +46,7 @@ public class AuthService {
         String token = jwtService.generateToken(user.getEmail());
 
         return AuthResponse.builder()
+                .userId(user.getUserId())
                 .token(token)
                 .userName(user.getUserName())
                 .email(user.getEmail())
@@ -70,6 +71,7 @@ public class AuthService {
         String token = jwtService.generateToken(user.getEmail());
 
         return AuthResponse.builder()
+                .userId(user.getUserId())
                 .token(token)
                 .userName(user.getUserName())
                 .email(user.getEmail())

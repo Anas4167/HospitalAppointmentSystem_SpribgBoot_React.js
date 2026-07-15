@@ -21,43 +21,29 @@ import java.time.LocalDateTime;
 @Builder
 public class Appointment {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long appointmentId;
 
-
-
     @Column(nullable = false)
     private LocalDateTime appointmentDate;
-
-
 
     @Column(length = 255)
     private String reason;
 
-
-
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal paymentFee;
-
-
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PaymentStatus paymentStatus;
 
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private AppointmentStatus status;
 
-
-
     @Column(nullable = false)
     private LocalDateTime createdDate;
-
-
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
@@ -66,15 +52,8 @@ public class Appointment {
     )
     private Patient patient;
 
-
-
-
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-            name = "doctor_id",
-            nullable = false
-    )
+    @JoinColumn( name = "doctor_id", nullable = false)
     private Doctor doctor;
-
 
 }

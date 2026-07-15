@@ -3,7 +3,11 @@ package com.example.HospitalAppointmentSystem.service;
 import com.example.HospitalAppointmentSystem.dto.department.DepartmentRequestDTO;
 import com.example.HospitalAppointmentSystem.dto.department.DepartmentResponseDTO;
 import com.example.HospitalAppointmentSystem.entity.Department;
+import com.example.HospitalAppointmentSystem.exception.BadRequestException;
+import com.example.HospitalAppointmentSystem.exception.DuplicateResourceException;
+import com.example.HospitalAppointmentSystem.exception.ResourceNotFoundException;
 import com.example.HospitalAppointmentSystem.repository.DepartmentRepository;
+import com.example.HospitalAppointmentSystem.repository.DoctorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,12 +19,18 @@ import java.util.List;
 public class DepartmentService {
 
     private final DepartmentRepository repository;
+    private final DoctorRepository doctorRepository;
+
 
     @Transactional
     public DepartmentResponseDTO create(DepartmentRequestDTO dto) {
 
+        // Check duplicate department name
         if (repository.existsByDepartmentName(dto.getDepartmentName())) {
-            throw new IllegalArgumentException("Department already exists.");
+
+            throw new DuplicateResourceException(
+                    "Department already exists."
+            );
         }
 
         Department department = Department.builder()
@@ -76,7 +86,16 @@ public class DepartmentService {
 
         Department department = repository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Department not found."));
+                        new ResourceNotFoundException(
+                                "Department not found."
+                        ));
+
+        if (doctorRepository.existsByDepartmentDepartmentId(id)) {
+
+            throw new BadRequestException(
+                    "Cannot delete department because doctors are assigned to it."
+            );
+        }
 
         repository.delete(department);
     }

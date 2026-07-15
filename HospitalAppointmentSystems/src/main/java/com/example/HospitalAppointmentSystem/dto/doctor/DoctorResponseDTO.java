@@ -1,8 +1,10 @@
 package com.example.HospitalAppointmentSystem.dto.doctor;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Getter
@@ -26,7 +28,8 @@ public class DoctorResponseDTO {
 
     private BigDecimal consultationFee;
 
-    private String availableDay;
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    private LocalDateTime availableDate;
 
     private LocalTime startTime;
 

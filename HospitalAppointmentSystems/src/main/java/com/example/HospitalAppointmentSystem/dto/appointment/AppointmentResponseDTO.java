@@ -18,46 +18,25 @@ import java.time.LocalDateTime;
 @Builder
 public class AppointmentResponseDTO {
 
-
-
     private Long appointmentId;
-
-
 
     private LocalDateTime appointmentDate;
 
-
-
     private String reason;
-
-
 
     private BigDecimal paymentFee;
 
-
-
     private PaymentStatus paymentStatus;
-
 
     private AppointmentStatus status;
 
-
-
     private LocalDateTime createdDate;
-
-
 
     private Long patientId;
 
-
-
     private String patientName;
 
-
-
     private Long doctorId;
-
-
 
     private String doctorName;
 

@@ -9,6 +9,8 @@ import lombok.*;
 @Builder
 public class AuthResponse {
 
+    private Integer userId;
+
     private String token;
 
     private String userName;

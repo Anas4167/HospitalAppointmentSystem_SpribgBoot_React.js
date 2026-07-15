@@ -1,9 +1,11 @@
 package com.example.HospitalAppointmentSystem.dto.doctor;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Getter
@@ -12,35 +14,53 @@ import java.time.LocalTime;
 @AllArgsConstructor
 public class DoctorRequestDTO {
 
-    @NotBlank
+
+    @NotBlank(message = "Doctor name is required")
     private String doctorName;
 
-    @Email
-    @NotBlank
+
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email format is incorrect")
     private String email;
 
-    @NotBlank
+
+    @NotBlank(message = "Phone number is required")
+    @Pattern(
+            regexp = "^[0-9]{7,15}$",
+            message = "Phone number must contain only digits (7-15 numbers)"
+    )
     private String phone;
 
-    @NotBlank
+
+    @NotBlank(message = "Gender is required")
     private String gender;
 
-    @NotBlank
+
+    @NotBlank(message = "Specialization is required")
     private String specialization;
 
-    @NotNull
-    @DecimalMin("0.0")
+
+    @NotNull(message = "Consultation fee is required")
+    @DecimalMin(
+            value = "0.01",
+            message = "Consultation fee must be greater than 0"
+    )
     private BigDecimal consultationFee;
 
-    @NotBlank
-    private String availableDay;
 
-    @NotNull
+    @NotNull(message = "Available date is required.")
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    private LocalDateTime availableDate;
+
+
+    @NotNull(message = "Start time is required")
     private LocalTime startTime;
 
-    @NotNull
+
+    @NotNull(message = "End time is required")
     private LocalTime endTime;
 
-    @NotNull
+
+    @NotNull(message = "Department is required")
     private Long departmentId;
 }

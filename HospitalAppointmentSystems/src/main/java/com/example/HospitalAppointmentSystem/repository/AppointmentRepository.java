@@ -1,6 +1,8 @@
 package com.example.HospitalAppointmentSystem.repository;
 
 import com.example.HospitalAppointmentSystem.entity.Appointment;
+import com.example.HospitalAppointmentSystem.entity.Doctor;
+import com.example.HospitalAppointmentSystem.entity.Patient;
 import com.example.HospitalAppointmentSystem.enums.AppointmentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -27,4 +29,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
             LocalDateTime appointmentDate,
             Long appointmentId
     );
+
+    boolean existsByPatient(Patient patient);
+    boolean existsByDoctor(Doctor doctor);
+
 }

@@ -3,6 +3,9 @@ package com.example.HospitalAppointmentSystem.service;
 import com.example.HospitalAppointmentSystem.dto.patient.PatientRequestDTO;
 import com.example.HospitalAppointmentSystem.dto.patient.PatientResponseDTO;
 import com.example.HospitalAppointmentSystem.entity.Patient;
+import com.example.HospitalAppointmentSystem.exception.BadRequestException;
+import com.example.HospitalAppointmentSystem.exception.ResourceNotFoundException;
+import com.example.HospitalAppointmentSystem.repository.AppointmentRepository;
 import com.example.HospitalAppointmentSystem.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,6 +18,7 @@ import java.util.List;
 public class PatientService {
 
     private final PatientRepository patientRepository;
+    private final AppointmentRepository appointmentRepository;
 
     @Transactional
     public PatientResponseDTO createPatient(PatientRequestDTO dto) {
@@ -84,7 +88,19 @@ public class PatientService {
 
         Patient patient = patientRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Patient not found."));
+                        new ResourceNotFoundException(
+                                "Patient not found."
+                        )
+                );
+
+
+        if (appointmentRepository.existsByPatient(patient)) {
+
+            throw new BadRequestException(
+                    "Cannot delete patient because this patient has appointments."
+            );
+        }
+
 
         patientRepository.delete(patient);
     }
