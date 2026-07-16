@@ -134,12 +134,22 @@ public class GlobalExceptionHandler {
 
         String message = ex.getMessage();
 
+
         if (message.contains("availableDate")) {
 
             response.put(
                     "message",
-                    "availableDate format is incorrect. Use dd/MM/yyyy HH:mm"
+                    "availableDate format is incorrect. Use dd/MM/yyyy"
             );
+
+
+        } else if (message.contains("appointmentDate")) {
+
+            response.put(
+                    "message",
+                    "appointmentDate format is incorrect. Use dd/MM/yyyy HH:mm"
+            );
+
 
         } else if (message.contains("LocalTime")) {
 
@@ -147,6 +157,15 @@ public class GlobalExceptionHandler {
                     "message",
                     "Time format is incorrect. Use HH:mm:ss"
             );
+
+
+        } else if (message.contains("LocalDateTime")) {
+
+            response.put(
+                    "message",
+                    "Date and time format is incorrect. Use dd/MM/yyyy HH:mm"
+            );
+
 
         } else {
 

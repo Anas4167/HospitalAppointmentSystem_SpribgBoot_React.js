@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
@@ -39,7 +40,7 @@ public class Doctor {
     private BigDecimal consultationFee;
 
     @Column(nullable = false)
-    private LocalDateTime availableDate;
+    private LocalDate availableDate;
 
     @Column(nullable = false)
     private LocalTime startTime;

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
@@ -14,15 +15,12 @@ import java.time.LocalTime;
 @AllArgsConstructor
 public class DoctorRequestDTO {
 
-
     @NotBlank(message = "Doctor name is required")
     private String doctorName;
-
 
     @NotBlank(message = "Email is required")
     @Email(message = "Email format is incorrect")
     private String email;
-
 
     @NotBlank(message = "Phone number is required")
     @Pattern(
@@ -35,10 +33,8 @@ public class DoctorRequestDTO {
     @NotBlank(message = "Gender is required")
     private String gender;
 
-
     @NotBlank(message = "Specialization is required")
     private String specialization;
-
 
     @NotNull(message = "Consultation fee is required")
     @DecimalMin(
@@ -47,19 +43,15 @@ public class DoctorRequestDTO {
     )
     private BigDecimal consultationFee;
 
-
     @NotNull(message = "Available date is required.")
     @JsonFormat(pattern = "dd/MM/yyyy")
-    private LocalDateTime availableDate;
-
+    private LocalDate availableDate;
 
     @NotNull(message = "Start time is required")
     private LocalTime startTime;
 
-
     @NotNull(message = "End time is required")
     private LocalTime endTime;
-
 
     @NotNull(message = "Department is required")
     private Long departmentId;

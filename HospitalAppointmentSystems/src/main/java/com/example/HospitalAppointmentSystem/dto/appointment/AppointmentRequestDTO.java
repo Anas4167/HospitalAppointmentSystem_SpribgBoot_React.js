@@ -28,14 +28,6 @@ public class AppointmentRequestDTO {
     @Size(max = 500, message = "Reason cannot exceed 500 characters")
     private String reason;
 
-    @NotNull(message = "Payment fee is required")
-    @DecimalMin(
-            value = "0.01",
-            inclusive = true,
-            message = "Payment fee must be greater than 0"
-    )
-    private BigDecimal paymentFee;
-
     private PaymentStatus paymentStatus;
 
     private AppointmentStatus status;

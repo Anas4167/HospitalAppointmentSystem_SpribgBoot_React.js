@@ -48,7 +48,7 @@ public class AppointmentService {
                 .doctor(doctor)
                 .appointmentDate(dto.getAppointmentDate())
                 .reason(dto.getReason())
-                .paymentFee(dto.getPaymentFee())
+                .paymentFee(doctor.getConsultationFee())
                 .paymentStatus(dto.getPaymentStatus() == null
                         ? PaymentStatus.Pending
                         : dto.getPaymentStatus())
@@ -101,7 +101,7 @@ public class AppointmentService {
         appointment.setDoctor(doctor);
         appointment.setAppointmentDate(dto.getAppointmentDate());
         appointment.setReason(dto.getReason());
-        appointment.setPaymentFee(dto.getPaymentFee());
+        appointment.setPaymentFee(doctor.getConsultationFee());
 
         if (dto.getPaymentStatus() != null) {
             appointment.setPaymentStatus(dto.getPaymentStatus());
@@ -137,18 +137,13 @@ public class AppointmentService {
                     "Appointment date cannot be in the past.");
         }
 
-        if (dto.getPaymentFee().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BadRequestException(
-                    "Payment fee must be greater than zero.");
-        }
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         String doctorAvailableDate = doctor.getAvailableDate().format(formatter);
         String appointmentDate = dto.getAppointmentDate().format(formatter);
 
         if (!doctorAvailableDate.equals(appointmentDate)) {
-            throw new BadRequestException("Doctor is not available on this date and time.");
+            throw new BadRequestException("Doctor is not available on this date.");
         }
 
         if (dto.getAppointmentDate().toLocalTime().isBefore(doctor.getStartTime())

@@ -1,5 +1,6 @@
 package com.example.HospitalAppointmentSystem.controller;
 
+import com.example.HospitalAppointmentSystem.dto.ApiResponse;
 import com.example.HospitalAppointmentSystem.dto.UserRequestDTO;
 import com.example.HospitalAppointmentSystem.dto.UserResponseDTO;
 import com.example.HospitalAppointmentSystem.service.UserService;
@@ -19,53 +20,84 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+
+
     @PostMapping
-    public ResponseEntity<UserResponseDTO> createUser(
+    public ResponseEntity<ApiResponse<UserResponseDTO>> createUser(
             @Valid @RequestBody UserRequestDTO dto) {
 
+        UserResponseDTO user = userService.createUser(dto);
+
         return new ResponseEntity<>(
-                userService.createUser(dto),
+                new ApiResponse<>(
+                        "User created successfully.",
+                        user
+                ),
                 HttpStatus.CREATED
         );
     }
 
+
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
+    public ResponseEntity<ApiResponse<List<UserResponseDTO>>> getAllUsers() {
+
+        List<UserResponseDTO> users = userService.getAllUsers();
 
         return ResponseEntity.ok(
-                userService.getAllUsers()
+                new ApiResponse<>(
+                        "Users retrieved successfully.",
+                        users
+                )
         );
     }
+
 
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponseDTO> getUserById(
+    public ResponseEntity<ApiResponse<UserResponseDTO>> getUserById(
             @PathVariable Integer id) {
 
+        UserResponseDTO user = userService.getUserById(id);
+
         return ResponseEntity.ok(
-                userService.getUserById(id)
+                new ApiResponse<>(
+                        "User found successfully.",
+                        user
+                )
         );
     }
+
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponseDTO> updateUser(
+    public ResponseEntity<ApiResponse<UserResponseDTO>> updateUser(
             @PathVariable Integer id,
             @Valid @RequestBody UserRequestDTO dto) {
 
+        UserResponseDTO user = userService.updateUser(id, dto);
+
         return ResponseEntity.ok(
-                userService.updateUser(id, dto)
+                new ApiResponse<>(
+                        "User updated successfully.",
+                        user
+                )
         );
     }
 
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<String> deleteUser(
+    public ResponseEntity<ApiResponse<String>> deleteUser(
             @PathVariable Integer id) {
 
         userService.deleteUser(id);
 
-        return ResponseEntity.ok("User deleted successfully.");
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        "User deleted successfully.",
+                        null
+                )
+        );
     }
 }

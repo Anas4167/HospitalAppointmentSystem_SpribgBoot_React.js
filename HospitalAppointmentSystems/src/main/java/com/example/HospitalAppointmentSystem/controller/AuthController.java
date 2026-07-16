@@ -2,11 +2,15 @@ package com.example.HospitalAppointmentSystem.controller;
 
 import com.example.HospitalAppointmentSystem.dto.*;
 import com.example.HospitalAppointmentSystem.service.AuthService;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
 
 @RestController
 @RequestMapping("/api/auth")
@@ -16,47 +20,87 @@ public class AuthController {
 
     private final AuthService authService;
 
+
+    // REGISTER
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(
+    public ResponseEntity<ApiResponse<AuthResponse>> register(
             @Valid @RequestBody RegisterRequest request) {
 
-        return ResponseEntity.ok(authService.register(request));
+        AuthResponse response = authService.register(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                new ApiResponse<>(
+                        "Registration successful.",
+                        response
+                )
+        );
     }
 
+
+    // LOGIN
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(
+    public ResponseEntity<ApiResponse<AuthResponse>> login(
             @Valid @RequestBody LoginRequest request) {
 
-        return ResponseEntity.ok(authService.login(request));
+        AuthResponse response = authService.login(request);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        "Login successful.",
+                        response
+                )
+        );
     }
 
+
+    // CHANGE PASSWORD
     @PutMapping("/change-password")
-    public ResponseEntity<String> changePassword(
+    public ResponseEntity<ApiResponse<String>> changePassword(
             Authentication authentication,
             @Valid @RequestBody ChangePasswordDTO dto) {
 
         String email = authentication.getName();
 
+        String message = authService.changePassword(email, dto);
+
         return ResponseEntity.ok(
-                authService.changePassword(email, dto)
+                new ApiResponse<>(
+                        "Password changed successfully.",
+                        message
+                )
         );
     }
 
+
+    // FORGOT PASSWORD
     @PutMapping("/forgot-password")
-    public ResponseEntity<String> forgotPassword(
+    public ResponseEntity<ApiResponse<String>> forgotPassword(
             @Valid @RequestBody ForgotPasswordDTO dto) {
 
+        String message = authService.forgotPassword(dto);
+
         return ResponseEntity.ok(
-                authService.forgotPassword(dto)
+                new ApiResponse<>(
+                        "Password reset request successful.",
+                        message
+                )
         );
     }
 
+
+    // GET PROFILE
     @GetMapping("/me")
-    public ResponseEntity<ProfileResponseDTO> getProfile(
+    public ResponseEntity<ApiResponse<ProfileResponseDTO>> getProfile(
             Authentication authentication) {
 
+        ProfileResponseDTO profile =
+                authService.getProfile(authentication.getName());
+
         return ResponseEntity.ok(
-                authService.getProfile(authentication.getName())
+                new ApiResponse<>(
+                        "Profile retrieved successfully.",
+                        profile
+                )
         );
     }
 }
