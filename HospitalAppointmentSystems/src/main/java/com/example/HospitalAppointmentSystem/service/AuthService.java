@@ -21,9 +21,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    /**
-     * Register new user
-     */
+   //Register new user
     public AuthResponse register(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
@@ -43,7 +41,7 @@ public class AuthService {
 
         userRepository.save(user);
 
-        String token = jwtService.generateToken(user.getEmail());
+        String token = jwtService.generateToken(user);
 
         return AuthResponse.builder()
                 .userId(user.getUserId())
@@ -54,9 +52,7 @@ public class AuthService {
                 .build();
     }
 
-    /**
-     * Login user
-     */
+    //Login user
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
 
@@ -68,7 +64,7 @@ public class AuthService {
             throw new BadRequestException("Invalid email or password.");
         }
 
-        String token = jwtService.generateToken(user.getEmail());
+        String token = jwtService.generateToken(user);
 
         return AuthResponse.builder()
                 .userId(user.getUserId())
@@ -79,9 +75,8 @@ public class AuthService {
                 .build();
     }
 
-    /**
-     * Change Password
-     */
+
+     // Change Password
     public String changePassword(String email, ChangePasswordDTO dto) {
 
         User user = userRepository.findByEmail(email)
@@ -91,6 +86,9 @@ public class AuthService {
         if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPasswordHash())) {
             throw new BadRequestException("Current password is incorrect.");
         }
+        if (passwordEncoder.matches(dto.getNewPassword(), user.getPasswordHash())) {
+            throw new BadRequestException("New password must be different from the old password.");
+        }
 
         user.setPasswordHash(passwordEncoder.encode(dto.getNewPassword()));
 
@@ -99,9 +97,7 @@ public class AuthService {
         return "Password changed successfully.";
     }
 
-    /**
-     * Forgot Password
-     */
+    //Forgot Password
     public String forgotPassword(ForgotPasswordDTO dto) {
 
         User user = userRepository.findByEmail(dto.getEmail())
@@ -115,9 +111,7 @@ public class AuthService {
         return "Password reset successfully.";
     }
 
-    /**
-     * Get Logged-in User Profile
-     */
+    //Get Logged-in User Profile
     @Transactional(readOnly = true)
     public ProfileResponseDTO getProfile(String email) {
 

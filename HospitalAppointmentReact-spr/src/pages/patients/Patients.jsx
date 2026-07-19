@@ -24,564 +24,350 @@ const Patients = () => {
     const [search,setSearch] = useState("");
 
 
+// Load Patients
+
+const loadPatients = async () => {
+
+    setLoading(true);
+
+    try {
+
+        const response = await PatientsServices.getAllPatients();
+
+        const mappedPatients = response.data.map(patient => ({
+
+            patientId: patient.patientId,
+
+            patientName: patient.patientName,
+
+            email: patient.email,
+
+            phone: patient.phone,
+
+            gender: patient.gender,
+
+            dateOfBirth: patient.dateOfBirth,
+
+            address: patient.address
+
+        }));
+
+        console.log("Mapped Patients:", mappedPatients);
+
+        setPatients(mappedPatients);
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        Swal.fire(
+            "Error",
+            error.response?.data?.message ||
+            "Unable to load patients",
+            "error"
+        );
+
+    }
+    finally {
+
+        setLoading(false);
+
+    }
+
+};
 
 
+// Load when page opens
+useEffect(()=>{
 
-    // =========================
-    // Load Patients
-    // =========================
+    loadPatients();
 
-    const loadPatients = async()=>{
-
-        try{
-
-            setLoading(true);
-
-            const response =
-                await PatientsServices
-                .getAllPatients();
+},[]);
 
 
-            if(response.status){
-
-                setPatients(response.data);
-
-            }
-
-
-        }
-        catch(error){
-
-            Swal.fire(
-                "Error",
-                "Unable to load patients",
-                "error"
-            );
-
-        }
-        finally{
-
-            setLoading(false);
-
-        }
-
-    };
-
-
-
-
-
-    useEffect(()=>{
-
-        loadPatients();
-
-    },[]);
-
-
-
-
-
-
-
-
-
-    // =========================
     // Create Patient
-    // =========================
+const handleCreate  = () => {
 
+    Swal.fire({
 
-const handleCreate = async()=>{
+        title: "Add Patient",
 
-const {value:formValues} = await Swal.fire({
+        html: `
+            <input id="patientName" class="swal2-input" placeholder="Patient Name"/>
 
-title:"Add New Patient",
+            <input id="email" type="email" class="swal2-input" placeholder="Email"/>
 
-html:`
+            <input id="phone" class="swal2-input" placeholder="Phone"/>
 
-<input 
-id="patientName"
-class="swal2-input"
-placeholder="Patient Name"
-/>
+            <select id="gender" class="swal2-select">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
 
+            <input id="dateOfBirth" type="date" class="swal2-input"/>
 
-<select 
-id="gender"
-class="swal2-input">
+            <input id="address" class="swal2-input" placeholder="Address"/>
+        `,
 
-<option value="">
-Select Gender
-</option>
+        showCancelButton: true,
 
-<option value="Male">
-Male
-</option>
+        confirmButtonText: "Create",
 
-<option value="Female">
-Female
-</option>
+        preConfirm: () => {
 
-</select>
+            const patientName = document.getElementById("patientName").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const gender = document.getElementById("gender").value;
+            const dateOfBirth = document.getElementById("dateOfBirth").value;
+            const address = document.getElementById("address").value.trim();
 
-
-
-<input
-id="dateOfBirth"
-type="date"
-class="swal2-input"
-/>
-
-
-
-<input
-id="email"
-type="email"
-class="swal2-input"
-placeholder="Email"
-/>
-
-
-
-<input
-id="phone"
-class="swal2-input"
-placeholder="Phone"
-/>
-
-
-
-<input
-id="address"
-class="swal2-input"
-placeholder="Address"
-/>
-
-`,
-
-
-showCancelButton:true,
-
-
-confirmButtonText:"Create",
-
-
-
-preConfirm:()=>{
-
-
-const data={
-
-
-patientName:
-document
-.getElementById("patientName")
-.value,
-
-
-gender:
-document
-.getElementById("gender")
-.value,
-
-
-dateOfBirth:
-document
-.getElementById("dateOfBirth")
-.value,
-
-
-email:
-document
-.getElementById("email")
-.value,
-
-
-phone:
-document
-.getElementById("phone")
-.value,
-
-
-address:
-document
-.getElementById("address")
-.value
-
-
-};
-
-
-
-if(
-!data.patientName ||
-!data.gender ||
-!data.dateOfBirth ||
-!data.email ||
-!data.phone ||
-!data.address
-){
-
-Swal.showValidationMessage(
-"All fields are required"
-);
-
-
-return false;
-
-}
-
-
-return data;
-
-
-}
-
-
-});
-
-
-
-if(!formValues)
-return;
-
-
-
-try{
-
-
-const response =
-await PatientsServices
-.createPatient(formValues);
-
-
-
-if(response.status){
-
-
-Swal.fire(
-"Success",
-response.message,
-"success"
-);
-
-
-loadPatients();
-
-
-}
-
-
-}
-catch(error){
-
-
-Swal.fire(
-"Error",
-"Unable to create patient",
-"error"
-);
-
-
-}
-
-
-};
-
-
-    // =========================
-    // Edit Patient
-    // =========================
-
-
-const handleEdit = async(patient)=>{
-
-
-const {value:formValues} =
-await Swal.fire({
-
-
-title:"Edit Patient",
-
-
-html:`
-
-<input 
-id="patientName"
-class="swal2-input"
-value="${patient.patientName}"
-/>
-
-
-
-<select 
-id="gender"
-class="swal2-input">
-
-
-<option value="Male"
-${patient.gender==="Male"?"selected":""}>
-Male
-</option>
-
-
-<option value="Female"
-${patient.gender==="Female"?"selected":""}>
-Female
-</option>
-
-
-</select>
-
-
-
-
-<input
-id="dateOfBirth"
-type="date"
-class="swal2-input"
-value="${patient.dateOfBirth?.split("T")[0]}"
-/>
-
-
-
-
-<input
-id="email"
-type="email"
-class="swal2-input"
-value="${patient.email}"
-/>
-
-
-
-
-<input
-id="phone"
-class="swal2-input"
-value="${patient.phone}"
-/>
-
-
-
-
-<input
-id="address"
-class="swal2-input"
-value="${patient.address}"
-/>
-
-
-`,
-
-
-
-showCancelButton:true,
-
-
-confirmButtonText:"Update",
-
-
-
-
-preConfirm:()=>{
-
-
-return {
-
-
-patientId:
-patient.patientId,
-
-
-patientName:
-document
-.getElementById("patientName")
-.value,
-
-
-gender:
-document
-.getElementById("gender")
-.value,
-
-
-dateOfBirth:
-document
-.getElementById("dateOfBirth")
-.value,
-
-
-email:
-document
-.getElementById("email")
-.value,
-
-
-phone:
-document
-.getElementById("phone")
-.value,
-
-
-address:
-document
-.getElementById("address")
-.value
-
-
-};
-
-
-}
-
-
-});
-
-
-
-if(!formValues)
-return;
-
-
-
-try{
-
-
-const response =
-await PatientsServices
-.updatePatient(formValues);
-
-
-
-if(response.status){
-
-
-Swal.fire(
-"Updated",
-response.message,
-"success"
-);
-
-
-loadPatients();
-
-
-}
-
-
-
-}
-catch(error){
-
-
-Swal.fire(
-"Error",
-"Unable to update patient",
-"error"
-);
-
-
-}
-
-
-};
-
-    // =========================
-    // Delete
-    // =========================
-
-
-    const handleDelete = async(id)=>{
-
-
-        const confirm =
-        await Swal.fire({
-
-            title:"Delete Patient?",
-
-            text:"This action cannot be undone",
-
-            icon:"warning",
-
-            showCancelButton:true,
-
-            confirmButtonText:"Delete"
-
-        });
-
-
-
-        if(!confirm.isConfirmed)
-            return;
-
-
-
-        try{
-
-
-            const response =
-            await PatientsServices
-            .deletePatient(id);
-
-
-
-            if(response.status){
-
-
-                Swal.fire(
-                    "Deleted",
-                    response.message,
-                    "success"
-                );
-
-
-                loadPatients();
-
+            if (
+                !patientName ||
+                !email ||
+                !phone ||
+                !gender ||
+                !dateOfBirth ||
+                !address
+            ) {
+                Swal.showValidationMessage("All fields are required");
+                return false;
             }
 
+            return {
+
+                patientName,
+
+                email,
+
+                phone,
+
+                gender,
+
+                dateOfBirth,
+
+                address
+
+            };
 
         }
-        catch{
+
+    }).then(async (result) => {
+
+        if (!result.isConfirmed) return;
+
+        try {
+
+            const response = await PatientsServices.createPatient(result.value);
+
+            console.log(response);
+
+            Swal.fire(
+                "Success",
+                response.data.message || "Patient created successfully",
+                "success"
+            );
+
+            loadPatients();
+
+        } catch (error) {
+
+            console.error(error);
 
             Swal.fire(
                 "Error",
-                "Delete failed",
+                error.response?.data?.message || "Unable to create patient",
                 "error"
             );
 
         }
 
+    });
 
-    };
+};
+
+    // Edit Patient
+const handleEdit = async (patient) => {
+
+    const { value: formValues } = await Swal.fire({
+
+        title: "Edit Patient",
+
+        html: `
+            <input
+                id="patientName"
+                class="swal2-input"
+                value="${patient.patientName}"
+                placeholder="Patient Name"
+            />
+
+            <input
+                id="email"
+                type="email"
+                class="swal2-input"
+                value="${patient.email}"
+                placeholder="Email"
+            />
+
+            <input
+                id="phone"
+                class="swal2-input"
+                value="${patient.phone}"
+                placeholder="Phone"
+            />
+
+            <select
+                id="gender"
+                class="swal2-input"
+            >
+                <option value="Male" ${patient.gender === "Male" ? "selected" : ""}>Male</option>
+
+                <option value="Female" ${patient.gender === "Female" ? "selected" : ""}>Female</option>
+            </select>
+
+            <input
+                id="dateOfBirth"
+                type="date"
+                class="swal2-input"
+                value="${patient.dateOfBirth}"
+            />
+
+            <input
+                id="address"
+                class="swal2-input"
+                value="${patient.address}"
+                placeholder="Address"
+            />
+        `,
+
+        showCancelButton: true,
+
+        confirmButtonText: "Update",
+
+        preConfirm: () => ({
+
+            patientId: patient.patientId,
+
+            patientName: document.getElementById("patientName").value,
+
+            email: document.getElementById("email").value,
+
+            phone: document.getElementById("phone").value,
+
+            gender: document.getElementById("gender").value,
+
+            dateOfBirth: document.getElementById("dateOfBirth").value,
+
+            address: document.getElementById("address").value
+
+        })
+
+    });
+
+    if (!formValues) return;
+
+    try {
+
+        const response = await PatientsServices.updatePatient(
+            patient.patientId,
+            formValues
+        );
+
+        if (response.data) {
+
+            Swal.fire(
+                "Success",
+                response.data.message || "Patient updated successfully",
+                "success"
+            );
+
+            loadPatients();
+
+        }
+
+    } catch (error) {
+
+        Swal.fire(
+            "Error",
+            error.response?.data?.message || "Unable to update patient",
+            "error"
+        );
+
+    }
+
+};
+
+    // Delete
+const handleDelete = async (patientId) => {
+
+    const confirm = await Swal.fire({
+
+        title: "Delete Patient?",
+
+        text: "This action cannot be undone.",
+
+        icon: "warning",
+
+        showCancelButton: true,
+
+        confirmButtonText: "Delete"
+
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    try {
+
+        const response = await PatientsServices.deletePatient(patientId);
+
+        await Swal.fire(
+            "Deleted",
+            response.data?.message || "Patient deleted successfully",
+            "success"
+        );
+
+        await loadPatients();
+
+    } catch (error) {
+
+        console.error(error);
+
+        Swal.fire(
+            "Error",
+            error.response?.data?.message || "Unable to delete patient",
+            "error"
+        );
+
+    }
+
+};
 
 
+const filteredPatients = patients.filter((patient) => {
 
+    const value = search.toLowerCase();
 
+    return (
 
+        patient.patientName?.toLowerCase().includes(value)
 
+        ||
 
-    const filteredPatients =
-    patients.filter(patient=>
+        patient.email?.toLowerCase().includes(value)
 
-        patient.patientName
-        .toLowerCase()
-        .includes(
-            search.toLowerCase()
-        )
+        ||
+
+        patient.phone?.toLowerCase().includes(value)
 
     );
 
-
-
-
-
+});
 
 return (
 
 <div className="space-y-6">
-
-
-
 
 
 {/* Header */}

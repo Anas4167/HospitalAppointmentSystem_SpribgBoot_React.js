@@ -1,39 +1,28 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import authService from "../../services/authService";
 
 
 const ForgotPassword=()=>{
 
-
-const [form,setForm]=useState({
-
-email:"",
-newPassword:""
-
-});
+    const navigate = useNavigate();
 
 
+    const [form,setForm]=useState({
 
+    email:"",
+    newPassword:""
 
+    });
 
 const handleChange=(e)=>{
-
-
 setForm({
-
 ...form,
-
 [e.target.name]:e.target.value
 
 });
 
-
 };
-
-
-
-
-
 const submit=async(e)=>{
 
 
@@ -112,18 +101,14 @@ onChange={handleChange}
 className="mt-3 w-full border p-3"
 
 />
-
-
-
-
 <button
+onClick={()=>navigate("/login")} 
+className="mt-5 text-blue-500">
+    back to login
+</button>
 
-className="mt-5 w-full bg-primary py-3"
-
->
-
+<button className="mt-5 w-full text-white rounded-xl bg-blue-500 py-3">
 Reset Password
-
 </button>
 
 

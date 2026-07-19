@@ -11,55 +11,123 @@ export const AuthProvider = ({ children }) => {
   const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const getUserFromToken = (jwt) => {
-    const payload = JSON.parse(atob(jwt.split(".")[1]));
 
-    const userRole = getUserRole(jwt);
+  
+ const getUserFromToken = (jwt) => {
 
-    return {
-      userId: payload.userId,
-      email: payload.sub,
-      role: payload.role,
-    };
-  };
+    if (!jwt) {
+        return null;
+    }
+
+    try {
+
+        const payload = JSON.parse(
+            atob(jwt.split(".")[1])
+        );
+
+
+        return {
+            userId: payload.userId,
+            email: payload.sub,
+            role: payload.role,
+        };
+
+
+    } catch(error){
+
+        console.error("Invalid JWT token:", error);
+
+        removeToken();
+
+        return null;
+    }
+};
 
   // Load user when app starts
   useEffect(() => {
     const savedToken = getToken();
 
     if (savedToken) {
-      setUserToken(savedToken);
 
-      const userData = getUserFromToken(savedToken);
+    const userData = getUserFromToken(savedToken);
 
-      setUser(userData);
-      setRole(userData.role);
+
+    if(userData){
+
+        setUserToken(savedToken);
+        setUser(userData);
+        setRole(userData.role);
+
     }
+
+}
 
     setLoading(false);
   }, []);
 
   // Login
+  // const login = async (email, password) => {
+  //   const response = await authService.login({
+  //     email,
+  //     password,
+  //   });
+
+  //   const jwt = response.data.token;
+
+  //   setToken(jwt);
+  //   setUserToken(jwt);
+
+  //   const userData = getUserFromToken(jwt);
+
+  //   setUser(userData);
+  //   setRole(userData.role);
+
+  //   localStorage.setItem("user", JSON.stringify(userData));
+
+  //   return response;
+  // };
+
   const login = async (email, password) => {
+
     const response = await authService.login({
-      email,
-      password,
+        email,
+        password,
     });
 
-    const jwt = response.token;
+
+    console.log("LOGIN RESPONSE:", response);
+
+
+    const jwt = response.data.token;
+
+
+    console.log("TOKEN RECEIVED:", jwt);
+
 
     setToken(jwt);
+
+
+    console.log(
+        "TOKEN AFTER SAVE:",
+        localStorage.getItem("token")
+    );
+
+
     setUserToken(jwt);
+
 
     const userData = getUserFromToken(jwt);
 
     setUser(userData);
     setRole(userData.role);
 
-    localStorage.setItem("user", JSON.stringify(userData));
+    localStorage.setItem(
+        "user",
+        JSON.stringify(userData)
+    );
 
     return response;
-  };
+};
 
   // Register
   const register = async (userData) => {

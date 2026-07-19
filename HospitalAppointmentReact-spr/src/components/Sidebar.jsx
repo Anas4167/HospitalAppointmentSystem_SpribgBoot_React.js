@@ -28,6 +28,7 @@ const Sidebar = ({
 
 
   const navItems = getNavItemsForRole(role);
+  
 
 
   const initials = user?.email

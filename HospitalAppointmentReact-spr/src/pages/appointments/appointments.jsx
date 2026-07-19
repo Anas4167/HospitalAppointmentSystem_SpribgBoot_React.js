@@ -23,52 +23,117 @@ const Appointments = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
-  // =========================
   // Load Data
-  // =========================
+const loadAppointments = async () => {
 
-  const loadAppointments = async () => {
-    try {
-      setLoading(true);
+  setLoading(true);
 
-      const response =
-        await AppointmentsServices.getAllAppointments();
+  try {
 
-      if (response.status) {
-        setAppointments(response.data);
-      }
-    } catch {
-      Swal.fire(
-        "Error",
-        "Unable to load appointments",
-        "error"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    const response =
+      await AppointmentsServices.getAllAppointments();
+      // console.log("FULL APPOINTMENT RESPONSE:", response);
 
-  const loadPatients = async () => {
-    try {
-      const response =
-        await PatientsServices.getAllPatients();
 
-      if (response.status) {
-        setPatients(response.data);
-      }
-    } catch {}
-  };
+    const mappedAppointments =
+      response.data.map(appointment => ({
 
-  const loadDoctors = async () => {
-    try {
-      const response =
-        await DoctorsServices.getAllDoctors();
+        appointmentId: appointment.appointmentId,
 
-      if (response.status) {
-        setDoctors(response.data);
-      }
-    } catch {}
-  };
+        patientId: appointment.patientId,
+
+        patientName: appointment.patientName,
+
+        doctorId: appointment.doctorId,
+
+        doctorName: appointment.doctorName,
+
+        appointmentDate: appointment.appointmentDate,
+
+        reason: appointment.reason,
+
+        paymentFee: appointment.paymentFee,
+
+        paymentStatus: appointment.paymentStatus,
+
+        status: appointment.status,
+
+        specialization: appointment.specialization,
+
+        departmentName: appointment.departmentName
+
+      }));
+
+
+    console.log(
+      "Appointments:",
+      mappedAppointments
+    );
+
+
+    setAppointments(mappedAppointments);
+
+
+  } catch(error){
+
+    console.error(error);
+
+
+    Swal.fire(
+      "Error",
+      error.message ||
+      "Unable to load appointments",
+      "error"
+    );
+
+  }
+  finally{
+
+    setLoading(false);
+
+  }
+
+};
+
+ const loadPatients = async () => {
+
+ try {
+
+  const response =
+    await PatientsServices.getAllPatients();
+
+
+  setPatients(response.data);
+
+
+ }
+ catch(error){
+
+  console.error(error);
+
+ }
+
+};
+
+ const loadDoctors = async () => {
+
+ try {
+
+  const response =
+    await DoctorsServices.getAllDoctors();
+
+
+  setDoctors(response.data);
+
+
+ }
+ catch(error){
+
+  console.error(error);
+
+ }
+
+};
 
   useEffect(() => {
     loadAppointments();
@@ -76,9 +141,7 @@ const Appointments = () => {
     loadDoctors();
   }, []);
 
-  // =========================
   // Helpers
-  // =========================
 
   const getPatientName = (id) => {
     const patient =
@@ -88,6 +151,38 @@ const Appointments = () => {
       ? patient.patientName
       : `Patient #${id}`;
   };
+  const formatDateTime = (value) => {
+
+  if(!value) return "";
+
+  const date = new Date(value);
+
+
+  const year = date.getFullYear();
+
+  const month = String(
+    date.getMonth()+1
+  ).padStart(2,"0");
+
+
+  const day = String(
+    date.getDate()
+  ).padStart(2,"0");
+
+
+  const hour = String(
+    date.getHours()
+  ).padStart(2,"0");
+
+
+  const minute = String(
+    date.getMinutes()
+  ).padStart(2,"0");
+
+
+  return `${year}-${month}-${day}T${hour}:${minute}`;
+
+};
 
   const getDoctorName = (id) => {
     const doctor =
@@ -98,9 +193,7 @@ const Appointments = () => {
       : `Doctor #${id}`;
   };
 
-  // =========================
   // Book Appointment
-  // =========================
 
   const handleCreate = async () => {
     const patientOptions = patients
@@ -126,123 +219,110 @@ const Appointments = () => {
         title: "Book Appointment",
 
         html: `
-<select id="patientId" class="swal2-input">
-${patientOptions}
-</select>
+            <select id="patientId" class="swal2-input">
+            ${patientOptions}
+            </select>
 
-<select id="doctorId" class="swal2-input">
-${doctorOptions}
-</select>
+            <select id="doctorId" class="swal2-input">
+            ${doctorOptions}
+            </select>
 
-<input
-id="appointmentDate"
-type="datetime-local"
-class="swal2-input"
-/>
+            <input
+            id="appointmentDate"
+            type="datetime-local"
+            class="swal2-input"
+            />
 
-<input
-id="reason"
-class="swal2-input"
-placeholder="Reason"
-/>
+            <input
+            id="reason"
+            class="swal2-input"
+            placeholder="Reason"
+            />
 
-<input
-id="paymentFee"
-type="number"
-class="swal2-input"
-placeholder="Payment Fee"
-/>
+            <select
+            id="paymentStatus"
+            class="swal2-input">
 
-<select
-id="paymentStatus"
-class="swal2-input">
+            <option value="Pending">
+            Pending
+            </option>
 
-<option value="Pending">
-Pending
-</option>
+            <option value="Paid">
+            Paid
+            </option>
 
-<option value="Paid">
-Paid
-</option>
+            </select>
 
-</select>
+            <select
+            id="status"
+            class="swal2-input">
 
-<select
-id="status"
-class="swal2-input">
+           <option value="Pending">
+              Pending
+              </option>
 
-<option value="Pending">
-Pending
-</option>
+              <option value="Approved">
+              Approved
+              </option>
 
-<option value="Approved">
-Approved
-</option>
+              <option value="Completed">
+              Completed
+              </option>
 
-<option value="Completed">
-Completed
-</option>
+              <option value="Cancelled">
+              Cancelled
+              </option>
 
-</select>
-`,
+            </select>
+            `,
 
         showCancelButton: true,
 
         confirmButtonText: "Book",
 
-        preConfirm: () => {
-          return {
-            patientId: Number(
-              document.getElementById("patientId").value
-            ),
+        preConfirm:()=>({
 
-            doctorId: Number(
-              document.getElementById("doctorId").value
-            ),
+          patientId:Number(
+            document.getElementById("patientId").value
+          ),
 
-            appointmentDate:
-              document.getElementById(
-                "appointmentDate"
-              ).value,
+          doctorId:Number(
+            document.getElementById("doctorId").value
+          ),
 
-            reason:
-              document.getElementById("reason").value,
+          appointmentDate:
+            document.getElementById("appointmentDate").value,
 
-            paymentFee: Number(
-              document.getElementById("paymentFee")
-                .value
-            ),
 
-            paymentStatus:
-              document.getElementById(
-                "paymentStatus"
-              ).value,
+          reason:
+            document.getElementById("reason").value,
 
-            status:
-              document.getElementById("status")
-                .value,
-          };
-        },
+
+          paymentStatus:
+            document.getElementById("paymentStatus").value,
+
+
+          status:
+            document.getElementById("status").value
+
+          })
       });
 
     if (!formValues) return;
 
     try {
-      const response =
-        await AppointmentsServices.bookAppointment(
-          formValues
+      const response = await AppointmentsServices.createAppointment(formValues);
+
+        Swal.fire(
+        "Success",
+        response.message ||
+        "Appointment created successfully",
+        "success"
         );
 
-      if (response.status) {
-        Swal.fire(
-          "Success",
-          response.message,
-          "success"
-        );
 
         loadAppointments();
-      }
-    } catch {
+            } catch {
       Swal.fire(
         "Error",
         "Unable to book appointment",
@@ -251,9 +331,8 @@ Completed
     }
   };
 
-  // =========================
+
   // Edit Appointment
-  // =========================
 
   const handleEdit = async (appointment) => {
     const patientOptions = patients
@@ -291,166 +370,147 @@ ${d.doctorName}
         title: "Edit Appointment",
 
         html: `
-<select id="patientId" class="swal2-input">
-${patientOptions}
-</select>
+            <select id="patientId" class="swal2-input">
+            ${patientOptions}
+            </select>
 
-<select id="doctorId" class="swal2-input">
-${doctorOptions}
-</select>
+            <select id="doctorId" class="swal2-input">
+            ${doctorOptions}
+            </select>
 
-<input
-id="appointmentDate"
-type="datetime-local"
-class="swal2-input"
-value="${appointment.appointmentDate
-  ?.replace(" ", "T")
-  ?.substring(0, 16)}"
-/>
+            <input
+            id="appointmentDate"
+            type="datetime-local"
+            class="swal2-input"
+            value="${formatDateTime(
+            appointment.appointmentDate
+            )}"
+            />
 
-<input
-id="reason"
-class="swal2-input"
-value="${appointment.reason ?? ""}"
-/>
+            <input
+            id="reason"
+            class="swal2-input"
+            value="${appointment.reason ?? ""}"
+            />
 
-<input
-id="paymentFee"
-type="number"
-class="swal2-input"
-value="${appointment.paymentFee}"
-/>
+            <select
+            id="paymentStatus"
+            class="swal2-input">
 
-<select
-id="paymentStatus"
-class="swal2-input">
+            <option
+            value="Pending"
+            ${
+              appointment.paymentStatus === "Pending"
+                ? "selected"
+                : ""
+            }>
+            Pending
+            </option>
 
-<option
-value="Pending"
-${
-  appointment.paymentStatus === "Pending"
-    ? "selected"
-    : ""
-}>
-Pending
-</option>
+            <option
+            value="Paid"
+            ${
+              appointment.paymentStatus === "Paid"
+                ? "selected"
+                : ""
+            }>
+            Paid
+            </option>
 
-<option
-value="Paid"
-${
-  appointment.paymentStatus === "Paid"
-    ? "selected"
-    : ""
-}>
-Paid
-</option>
+            </select>
 
-</select>
+            <select
+            id="status"
+            class="swal2-input">
 
-<select
-id="status"
-class="swal2-input">
+            <option value="Pending"
+            ${
+              appointment.status === "Pending"
+                ? "selected"
+                : ""
+            }>
+            Pending
+            </option>
 
-<option value="Pending"
-${
-  appointment.status === "Pending"
-    ? "selected"
-    : ""
-}>
-Pending
-</option>
+            <option value="Approved"
+            ${
+              appointment.status === "Approved"
+                ? "selected"
+                : ""
+            }>
+            Approved
+            </option>
 
-<option value="Approved"
-${
-  appointment.status === "Approved"
-    ? "selected"
-    : ""
-}>
-Approved
-</option>
+            <option value="Completed"
+            ${
+              appointment.status === "Completed"
+                ? "selected"
+                : ""
+            }>
+            Completed
+            </option>
 
-<option value="Completed"
-${
-  appointment.status === "Completed"
-    ? "selected"
-    : ""
-}>
-Completed
-</option>
+            <option value="Cancelled"
+            ${
+              appointment.status === "Cancelled"
+                ? "selected"
+                : ""
+            }>
+            Cancelled
+            </option>
 
-<option value="Cancelled"
-${
-  appointment.status === "Cancelled"
-    ? "selected"
-    : ""
-}>
-Cancelled
-</option>
-
-</select>
-`,
+            </select>
+            `,
 
         showCancelButton: true,
 
         confirmButtonText: "Update",
 
-        preConfirm: () => ({
-          appointmentId:
-            appointment.appointmentId,
+        preConfirm:()=>({
 
-          patientId: Number(
-            document.getElementById("patientId")
-              .value
-          ),
+            patientId:Number(
+            document.getElementById("patientId").value
+            ),
 
-          doctorId: Number(
-            document.getElementById("doctorId")
-              .value
-          ),
 
-          appointmentDate:
-            document.getElementById(
-              "appointmentDate"
-            ).value,
+            doctorId:Number(
+            document.getElementById("doctorId").value
+            ),
 
-          reason:
-            document.getElementById("reason")
-              .value,
 
-          paymentFee: Number(
-            document.getElementById("paymentFee")
-              .value
-          ),
+            appointmentDate:
+            document.getElementById("appointmentDate").value,
 
-          paymentStatus:
-            document.getElementById(
-              "paymentStatus"
-            ).value,
 
-          status:
-            document.getElementById("status")
-              .value,
-        }),
+            reason:
+            document.getElementById("reason").value,
+
+
+            paymentStatus:
+            document.getElementById("paymentStatus").value,
+
+
+            status:
+            document.getElementById("status").value
+
+            }),
       });
 
     if (!formValues) return;
 
     try {
-      const response =
-        await AppointmentsServices.updateAppointment(
-          appointment.appointmentId,
-          formValues
-        );
+      const response = await AppointmentsServices.updateAppointment(appointment.appointmentId, formValues);
 
-      if (response.status) {
         Swal.fire(
-          "Updated",
-          response.message,
-          "success"
-        );
+      "Updated",
+      response.message,
+      "success"
+      );
+
+loadAppointments();
 
         loadAppointments();
-      }
+        
     } catch {
       Swal.fire(
         "Error",
@@ -460,49 +520,61 @@ Cancelled
     }
   };
 
-  // =========================
+ 
   // Cancel Appointment
-  // =========================
 
-  const handleCancel = async (id) => {
-    const confirm =
-      await Swal.fire({
-        title: "Cancel Appointment?",
-        text: "This action cannot be undone.",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Cancel Appointment",
-      });
+const handleCancel = async (id) => {
 
-    if (!confirm.isConfirmed) return;
+  const result = await Swal.fire({
+    title: "Delete Appointment?",
+    text: "This action cannot be undone.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Delete",
+    cancelButtonText: "Cancel"
+  });
 
-    try {
-      const response =
-        await AppointmentsServices.cancelAppointment(
-          id
-        );
 
-      if (response.status) {
-        Swal.fire(
-          "Cancelled",
-          response.message,
-          "success"
-        );
+  if (!result.isConfirmed) return;
 
-        loadAppointments();
-      }
-    } catch {
-      Swal.fire(
-        "Error",
-        "Unable to cancel appointment",
-        "error"
-      );
-    }
-  };
 
-  // =========================
+  try {
+
+    const response =
+      await AppointmentsServices.deleteAppointment(id);
+
+
+    Swal.fire(
+      "Deleted",
+      response.message ||
+      "Appointment deleted successfully.",
+      "success"
+    );
+
+
+    loadAppointments();
+
+
+  } catch(error) {
+
+    console.error(
+      "DELETE APPOINTMENT ERROR:",
+      error.response?.data
+    );
+
+
+    Swal.fire(
+      "Error",
+      error.response?.data?.message ||
+      "Unable to delete appointment",
+      "error"
+    );
+
+  }
+
+};
+
   // Filter
-  // =========================
 
   const filteredAppointments =
     appointments.filter((appointment) => {
@@ -701,6 +773,19 @@ Cancelled
 
                   </td>
 
+                </tr>
+
+              )
+              :
+              filteredAppointments.length === 0 ? (
+
+                <tr>
+                  <td
+                    colSpan="9"
+                    className="text-center p-10"
+                  >
+                    No appointments found
+                  </td>
                 </tr>
 
               )

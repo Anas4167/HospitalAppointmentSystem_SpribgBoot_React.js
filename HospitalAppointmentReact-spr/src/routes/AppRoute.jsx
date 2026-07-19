@@ -12,6 +12,8 @@ import Home from "../pages/Home";
 import About from "../pages/About";
 import Services from "../pages/Services";
 import Booking from "../pages/Booking";
+import Contacts from "../pages/contacts/Contact";
+import ContactsForm from "../components/ContactsForm";
 
 
 // Auth Pages
@@ -46,7 +48,7 @@ return (
 <Routes>
 
 
-{/* ================= PUBLIC ROUTES ================= */}
+{/* public routes */}
 
 <Route element={<PublicLayout />}>
 
@@ -57,6 +59,8 @@ return (
 <Route path="/services" element={<Services />} />
 
 <Route path="/booking" element={<Booking />} />
+
+<Route path="/contactForm" element={<ContactsForm />} />
 
 
 {/* Authentication */}
@@ -71,7 +75,7 @@ return (
 
 </Route>
 
-{/* ================= PRIVATE ROUTES ================= */}
+{/* private routes */}
 
 <Route element={ 
   <ProtectedRoute> 
@@ -92,12 +96,13 @@ return (
 
 <Route path="/appointments" element={<Appointments />}/>
 
+<Route path="/contact" element={<Contacts />} />
+
 <Route path="/profile" element={<Profile/>}/>
 
 </Route>
 
-{/* ================= ERROR ROUTES ================= */}
-
+{/* error routes */}
 <Route path="/unauthorized" element={<Unauthorized />}/>
 
 <Route path="*" element={<NotFound />} />

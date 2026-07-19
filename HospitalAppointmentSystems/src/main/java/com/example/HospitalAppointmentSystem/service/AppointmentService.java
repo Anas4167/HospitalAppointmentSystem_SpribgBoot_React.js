@@ -137,7 +137,7 @@ public class AppointmentService {
                     "Appointment date cannot be in the past.");
         }
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
         String doctorAvailableDate = doctor.getAvailableDate().format(formatter);
         String appointmentDate = dto.getAppointmentDate().format(formatter);
@@ -178,9 +178,7 @@ public class AppointmentService {
         }
     }
 
-    // ===========================
     // Mapper
-    // ===========================
 
     private AppointmentResponseDTO mapToResponse(Appointment appointment) {
 

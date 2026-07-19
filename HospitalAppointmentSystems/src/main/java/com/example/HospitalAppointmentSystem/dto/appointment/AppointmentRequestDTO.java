@@ -22,7 +22,7 @@ public class AppointmentRequestDTO {
     private Long doctorId;
 
     @NotNull(message = "Appointment date is required")
-    @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime appointmentDate;
 
     @Size(max = 500, message = "Reason cannot exceed 500 characters")

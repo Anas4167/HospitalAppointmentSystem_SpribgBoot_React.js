@@ -66,7 +66,7 @@ public class AuthController {
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         "Password changed successfully.",
-                        message
+                        null
                 )
         );
     }
@@ -82,7 +82,7 @@ public class AuthController {
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         "Password reset request successful.",
-                        message
+                        null
                 )
         );
     }

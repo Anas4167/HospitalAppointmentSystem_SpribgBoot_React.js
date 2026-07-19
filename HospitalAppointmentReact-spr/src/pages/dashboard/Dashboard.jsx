@@ -15,8 +15,11 @@ import DoctorsServices from "../../Services/DoctorsServices";
 import PatientsServices from "../../Services/PatientsServices";
 import DepartmentsServices from "../../Services/DepartmentsServices";
 import UsersServices from "../../Services/UsersServices";
+import useAuth from "../../hooks/useAuth";
 
 const Dashboard = () => {
+  const { role } = useAuth();
+
   const [stats, setStats] = useState({
     totalAppointments: 0,
     totalDoctors: 0,
@@ -51,10 +54,10 @@ const Dashboard = () => {
         console.log("Departments:", departmentsResponse.data);
         console.log("Users Array:", usersResponse.data?.data);
 
-        const appointments = appointmentsResponse.data?.data || [];
-        const doctors = doctorsResponse.data?.data || [];
-        const patients = patientsResponse.data?.data || [];
-        const departments = departmentsResponse.data?.data || [];
+        const appointments = appointmentsResponse.data || [];
+        const doctors = doctorsResponse.data || [];
+        const patients = patientsResponse.data || [];
+        const departments = departmentsResponse.data || [];
         const users = usersResponse.data?.data || [];
 
         setStats({
@@ -120,6 +123,19 @@ const Dashboard = () => {
   },
 ];
 
+if (role === "PATIENT" || role === "DOCTOR" ) {
+  return (
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 p-6">
+      <h1 className="text-3xl font-bold text-slate-800 dark:text-white">
+        Welcome
+      </h1>
+
+      <p className="mt-3 text-slate-500 dark:text-slate-400">
+        Please use your profile to manage your account.
+      </p>
+    </div>
+  );
+}
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 p-6 transition-colors duration-300">
       {/* Header */}

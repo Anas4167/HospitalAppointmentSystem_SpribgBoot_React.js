@@ -1,214 +1,127 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import useAuth from "../../hooks/useAuth";
 
+const Register = () => {
+  const navigate = useNavigate();
+  const { register } = useAuth();
 
-const Register =()=>{
+  const [form, setForm] = useState({
+    userName: "",
+    email: "",
+    password: "",
+    role: "PATIENT",
+  });
 
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
 
-const navigate=useNavigate();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
+    try {
+      await register(form);
 
-const {register}=useAuth();
+      await Swal.fire(
+        "Success",
+        "Registration successful.",
+        "success"
+      );
 
+      navigate("/login");
+    } catch (error) {
+      console.error(error);
 
+      Swal.fire(
+        "Error",
+        error.response?.data?.message || "Registration failed.",
+        "error"
+      );
+    }
+  };
 
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-6">
+      <div className="w-full max-w-md rounded-3xl border bg-card p-8 shadow">
 
-const [form,setForm]=useState({
+        <h1 className="text-3xl font-bold text-center">
+          Create Account
+        </h1>
 
-    userName:"",
-    email:"",
-    passwordHash:"",
-    role:"Patient"
+        <form
+          onSubmit={handleSubmit}
+          className="mt-6 space-y-4"
+        >
 
-});
+          <input
+            name="userName"
+            placeholder="Full Name"
+            value={form.userName}
+            onChange={handleChange}
+            className="w-full rounded-xl border p-3"
+            required
+          />
 
+          <input
+            name="email"
+            type="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={handleChange}
+            className="w-full rounded-xl border p-3"
+            required
+          />
 
+          <input
+            name="password"
+            type="password"
+            placeholder="Password"
+            value={form.password}
+            onChange={handleChange}
+            className="w-full rounded-xl border p-3"
+            required
+          />
 
+          <select
+            name="role"
+            value={form.role}
+            onChange={handleChange}
+            className="w-full rounded-xl border p-3"
+          >
+            <option value="PATIENT">Patient</option>
+            <option value="DOCTOR">Doctor</option>
+            <option value="ADMIN">Admin</option>
+          </select>
 
+          <button
+            type="submit"
+            className="w-full rounded-xl bg-blue-600 text-white py-3 hover:bg-blue-700 transition"
+          >
+            Register
+          </button>
 
-const handleChange=(e)=>{
+          <div className="text-center">
+            <span>Already have an account? </span>
 
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+              className="text-blue-600 hover:underline"
+            >
+              Login
+            </button>
+          </div>
 
-setForm({
+        </form>
 
-...form,
-
-[e.target.name]:e.target.value
-
-});
-
-
+      </div>
+    </div>
+  );
 };
-
-
-
-
-
-const handleSubmit=async(e)=>{
-
-
-e.preventDefault();
-
-
-try{
-
-
-await register(form);
-
-
-navigate("/login");
-
-
-}
-catch(error){
-
-console.log(error);
-
-}
-
-
-};
-
-
-
-
-
-return (
-
-<div className="flex min-h-screen items-center justify-center">
-
-
-<div className="w-full max-w-md rounded-3xl border p-8">
-
-
-<h1 className="text-3xl font-bold text-center">
-
-Create Account
-
-</h1>
-
-
-
-
-<form
-onSubmit={handleSubmit}
-className="mt-6 space-y-4"
->
-
-
-
-<input
-
-name="userName"
-
-placeholder="Full Name"
-
-value={form.userName}
-
-onChange={handleChange}
-
-className="w-full rounded-xl border p-3"
-
-/>
-
-
-
-
-<input
-
-name="email"
-
-type="email"
-
-placeholder="Email"
-
-value={form.email}
-
-onChange={handleChange}
-
-className="w-full rounded-xl border p-3"
-
-/>
-
-
-
-
-<input
-
-name="passwordHash"
-
-type="password"
-
-placeholder="Password"
-
-value={form.passwordHash}
-
-onChange={handleChange}
-
-className="w-full rounded-xl border p-3"
-
-/>
-
-
-
-
-
-<select
-
-name="role"
-
-value={form.role}
-
-onChange={handleChange}
-
-className="w-full rounded-xl border p-3"
-
->
-
-
-<option value="Patient">
-Patient
-</option>
-
-
-<option value="Admin">
-Admin
-</option>
-<option value="Admin">
-Doctor
-</option>
-
-
-</select>
-
-
-
-
-<button
-
-className="w-full rounded-xl bg-primary py-3"
-
->
-
-Register
-
-</button>
-
-
-
-</form>
-
-
-</div>
-
-
-</div>
-
-);
-
-
-};
-
 
 export default Register;

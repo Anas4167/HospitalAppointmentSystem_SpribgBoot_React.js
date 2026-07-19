@@ -1,5 +1,6 @@
 package com.example.HospitalAppointmentSystem.dto.patient;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -21,6 +22,7 @@ public class PatientResponseDTO {
 
     private String gender;
 
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dateOfBirth;
 
     private String address;

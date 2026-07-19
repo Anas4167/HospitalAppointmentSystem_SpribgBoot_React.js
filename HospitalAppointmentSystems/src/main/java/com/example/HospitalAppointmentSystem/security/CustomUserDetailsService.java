@@ -22,7 +22,6 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .orElseThrow(() ->
                         new UsernameNotFoundException("User not found"));
 
-        System.out.println("======================================");
         System.out.println("Email: " + user.getEmail());
         System.out.println("Role from Database: " + user.getRole());
 
@@ -33,7 +32,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .build();
 
         System.out.println("Authorities: " + userDetails.getAuthorities());
-        System.out.println("======================================");
+
 
         return userDetails;
     }

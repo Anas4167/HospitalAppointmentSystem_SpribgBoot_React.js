@@ -36,7 +36,7 @@ public class PatientRequestDTO {
 
     @NotNull(message = "Date of birth is required.")
     @Past(message = "Date of birth must be in the past.")
-    @JsonFormat(pattern = "dd/MM/yyyy")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dateOfBirth;
 
     @NotBlank(message = "Address is required.")

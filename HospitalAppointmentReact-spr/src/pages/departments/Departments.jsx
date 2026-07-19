@@ -61,13 +61,14 @@ const totalDoctors = departments.reduce(
 ]);
 
 
-console.log(departmentResponse);
-console.log(doctorResponse);
+// console.log(departmentResponse);
+// console.log(doctorResponse);
+console.log("Department:", departmentResponse.data);
+console.log("Doctors:", doctorResponse.data);
 
-if(departmentResponse.status && doctorResponse.status){
+  if(departmentResponse.data && doctorResponse.data){
 
-    const mappedDepartments =
-    departmentResponse.data.map((dept)=>{
+      const mappedDepartments = departmentResponse.data.map((dept)=>{
 
         const departmentDoctors =
         doctorResponse.data.filter(
@@ -78,7 +79,7 @@ if(departmentResponse.status && doctorResponse.status){
 
         return {
 
-            id: dept.departmentId,
+            departmentId: dept.departmentId,
 
             name: dept.departmentName,
 
@@ -197,7 +198,7 @@ else{
           result.value
         );
 
-        if (response.status) {
+        if (response.data) {
 
             Swal.fire({
                 icon: "success",
@@ -287,7 +288,7 @@ const handleUpdateDepartment = (dept) => {
 
       return {
 
-        departmentId: dept.id,
+        departmentId: dept.departmentId,
 
         departmentName:name,
 
@@ -316,7 +317,7 @@ const handleUpdateDepartment = (dept) => {
 
 
 
-        if(response.status){
+        if(response.data){
 
         Swal.fire(
             "Updated!",
@@ -358,92 +359,52 @@ const handleUpdateDepartment = (dept) => {
 // Delete Department
 // =========================
 
-const handleDeleteDepartment = (dept)=>{
+const handleDeleteDepartment = async (dept) => {
+
+    const result = await Swal.fire({
+
+        title:"Delete Department?",
+        text:`Delete ${dept.departmentName}?`,
+        icon:"warning",
+        showCancelButton:true,
+        confirmButtonColor:"#d33",
+        confirmButtonText:"Delete"
+
+    });
 
 
-Swal.fire({
-
-title:"Delete Department?",
-
-text:`Delete ${dept.name}?`,
-
-icon:"warning",
-
-showCancelButton:true,
-
-confirmButtonColor:"#d33",
-
-confirmButtonText:"Delete"
+    if(!result.isConfirmed)
+        return;
 
 
-}).then(async(result)=>{
+    try {
+
+        const response =
+            await DepartmentsServices.deleteDepartment(
+                dept.departmentId
+            );
 
 
-if(!result.isConfirmed)
-return;
+        Swal.fire(
+            "Deleted!",
+            response.message,
+            "success"
+        );
 
 
-try{
+        fetchData();
 
 
-const response =
-await DepartmentsServices.deleteDepartment(
-  dept.id
-);
+    } catch(error){
 
+        Swal.fire(
+            "Error",
+            error.response?.data?.message ||
+            "Unable to delete department",
+            "error"
+        );
 
-
-
-
-
-if(response.status){
-
-
-Swal.fire(
-"Deleted!",
-response.message,
-"success"
-);
-
-
-fetchData();
-
-
-}
-else{
-
-
-Swal.fire(
-"Error",
-response.message,
-"error"
-);
-
-
-}
-
-
-
-
-
-}
-catch(error){
-
-
-Swal.fire(
-"Error",
-"Unable to delete department",
-"error"
-);
-
-
-}
-
-
-
-});
-
-
+    }
 };
 
   const filteredDepts = departments.filter(
@@ -456,6 +417,7 @@ Swal.fire(
       ?.toLowerCase()
       .includes(searchQuery.toLowerCase())
 );
+
   return (
     <div className="space-y-6">
 
@@ -535,7 +497,7 @@ Swal.fire(
             return (
 
               <Motion.div
-                key={dept.id}
+                key={dept.departmentId}
                 initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
@@ -562,7 +524,7 @@ Swal.fire(
 
 
                 <span className="text-xs font-semibold bg-primary/10 text-primary px-2 py-1 rounded-full">
-                ID: {dept.id}
+                ID: {dept.departmentId}
                 </span>
 
                 </div>

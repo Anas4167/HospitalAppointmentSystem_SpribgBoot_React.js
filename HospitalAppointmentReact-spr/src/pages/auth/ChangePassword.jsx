@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { KeyRound } from "lucide-react";
 import Swal from "sweetalert2";
+import { useNavigate } from "react-router-dom";
 
 import authService from "../../services/authService";
 
 
 const ChangePassword = () => {
 
+const navigate = useNavigate();
 
 const [form,setForm] = useState({
 
-    oldPassword:"",
+    currentPassword:"",
     newPassword:""
 
 });
@@ -41,7 +43,7 @@ const submit = async(e)=>{
 e.preventDefault();
 
 
-if(!form.oldPassword || !form.newPassword){
+if(!form.currentPassword || !form.newPassword){
 
     Swal.fire(
         "Error",
@@ -53,60 +55,21 @@ if(!form.oldPassword || !form.newPassword){
 
 }
 
-
-
 try{
-
 
 setLoading(true);
 
-
-
 const response = await authService.changePassword(form);
+navigate("/profile");
 
+// console.log("CHANGE PASSWORD RESPONSE:", response);
+// console.log("RESPONSE DATA:", response.data);
 
-
-if(response.data.status){
-
-
-    Swal.fire(
-
-        "Success",
-
-        "Password changed successfully",
-
-        "success"
-
-    );
-
-
-    setForm({
-
-        oldPassword:"",
-        newPassword:""
-
-    });
-
-
-}
-
-else{
-
-
-    Swal.fire(
-
-        "Error",
-
-        response.data.message,
-
-        "error"
-
-    );
-
-}
-
-
-
+Swal.fire(
+    "Success",
+    response.message,
+    "success"
+);
 }
 catch(error){
 
@@ -217,13 +180,13 @@ Change Password
 
 <input
 
-name="oldPassword"
+name="currentPassword"
 
 type="password"
 
 placeholder="Current password"
 
-value={form.oldPassword}
+value={form.currentPassword}
 
 onChange={handleChange}
 
@@ -265,9 +228,11 @@ dark:text-white
 
 />
 
-
-
-
+<button
+onClick={()=>navigate("/profile")} 
+className="mt-5 text-blue-600">
+    back to profile
+</button>
 
 <button
 
@@ -276,18 +241,14 @@ disabled={loading}
 className="
 w-full
 rounded-xl
-bg-primary
+bg-blue-500
 py-3
 text-white
 font-semibold
 hover:opacity-90
 disabled:opacity-50
 "
-
-
 >
-
-
 {
 loading
 ?

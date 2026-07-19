@@ -26,40 +26,70 @@ const Doctors = () => {
   // Load Doctors
   // =========================
 
-  const loadDoctors = async () => {
+const loadDoctors = async()=>{
 
-    try {
+    setLoading(true);
 
-      setLoading(true);
+    try{
 
-      const response =
-        await DoctorsServices.getAllDoctors();
+        const response = await DoctorsServices.getAllDoctors();
 
-      if (response.status) {
 
-        setDoctors(response.data);
+        const mappedDoctors = response.data.map(doctor => ({
 
-      } else {
+            doctorId: doctor.doctorId,
 
-        setDoctors([]);
+            doctorName: doctor.doctorName,
 
-      }
+            email: doctor.email,
 
-    } catch {
+            phone: doctor.phone,
 
-      Swal.fire(
-        "Error",
-        "Unable to load doctors",
-        "error"
-      );
+            gender: doctor.gender,
 
-    } finally {
+            specialization: doctor.specialization,
 
-      setLoading(false);
+            consultationFee: doctor.consultationFee,
+
+            availableDate: doctor.availableDate,
+
+            startTime: doctor.startTime,
+
+            endTime: doctor.endTime,
+
+            departmentId: doctor.departmentId,
+
+            departmentName: doctor.departmentName
+
+        }));
+
+
+        console.log("Mapped Doctors:", mappedDoctors);
+
+
+        setDoctors(mappedDoctors);
+
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        Swal.fire(
+            "Error",
+            error.response?.data?.message ||
+            "Unable to load doctors",
+            "error"
+        );
+
+    }
+    finally{
+
+        setLoading(false);
 
     }
 
-  };
+};
 
   useEffect(() => {
 
@@ -71,211 +101,113 @@ const Doctors = () => {
   // Create Doctor
   // =========================
 
-  const createDoctor = async () => {
+const createDoctor = () => {
 
-    const { value: formValues } = await Swal.fire({
+  Swal.fire({
+    title: "Add Doctor",
+    html: `
+      <input id="doctorName" class="swal2-input" placeholder="Doctor Name"/>
 
-      title: "Add Doctor",
+      <input id="email" type="email" class="swal2-input" placeholder="Email"/>
 
-      html: `
+      <input id="phone" class="swal2-input" placeholder="Phone"/>
 
-<input
-id="doctorName"
-class="swal2-input"
-placeholder="Doctor Name"
-/>
+      <select id="gender" class="swal2-select">
+        <option value="">Select Gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
 
-<input
-id="email"
-type="email"
-class="swal2-input"
-placeholder="Email"
-/>
+      <input id="specialization" class="swal2-input" placeholder="Specialization"/>
 
-<input
-id="phone"
-class="swal2-input"
-placeholder="Phone"
-/>
+      <input id="consultationFee" type="number" class="swal2-input" placeholder="Consultation Fee"/>
 
-<select
-id="gender"
-class="swal2-input">
+      <input id="availableDate" type="date" class="swal2-input"/>
 
-<option value="">
-Select Gender
-</option>
+      <input id="startTime" type="time" class="swal2-input"/>
 
-<option value="Male">
-Male
-</option>
+      <input id="endTime" type="time" class="swal2-input"/>
 
-<option value="Female">
-Female
-</option>
+      <input id="departmentId" type="number" class="swal2-input" placeholder="Department ID"/>
+    `,
+    showCancelButton: true,
+    confirmButtonText: "Create",
 
-</select>
+    preConfirm: () => {
 
-<input
-id="specialization"
-class="swal2-input"
-placeholder="Specialization"
-/>
+      const doctorName = document.getElementById("doctorName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const gender = document.getElementById("gender").value;
+      const specialization = document.getElementById("specialization").value.trim();
+      const consultationFee = document.getElementById("consultationFee").value;
+      const availableDate = document.getElementById("availableDate").value;
+      const startTime = document.getElementById("startTime").value;
+      const endTime = document.getElementById("endTime").value;
+      const departmentId = document.getElementById("departmentId").value;
 
-<input
-id="consultationFee"
-type="number"
-class="swal2-input"
-placeholder="Consultation Fee"
-/>
+      if (
+        !doctorName ||
+        !email ||
+        !phone ||
+        !gender ||
+        !specialization ||
+        !consultationFee ||
+        !availableDate ||
+        !startTime ||
+        !endTime ||
+        !departmentId
+      ) {
+        Swal.showValidationMessage("All fields are required");
+        return false;
+      }
 
-<input
-id="availableDay"
-class="swal2-input"
-placeholder="Available Day"
-/>
+      return {
+        doctorName,
+        email,
+        phone,
+        gender,
+        specialization,
+        consultationFee: Number(consultationFee),
+        availableDate,
+        startTime: startTime + ":00",
+        endTime: endTime + ":00",
+        departmentId: Number(departmentId),
+      };
+    }
 
-<input
-id="startTime"
-type="time"
-class="swal2-input"
-/>
+  }).then(async (result) => {
 
-<input
-id="endTime"
-type="time"
-class="swal2-input"
-/>
-
-<input
-id="departmentId"
-type="number"
-class="swal2-input"
-placeholder="Department ID"
-/>
-
-`,
-
-      showCancelButton: true,
-
-      confirmButtonText: "Create",
-
-      preConfirm: () => {
-
-        const doctorName =
-          document.getElementById("doctorName").value;
-
-        const email =
-          document.getElementById("email").value;
-
-        const phone =
-          document.getElementById("phone").value;
-
-        const gender =
-          document.getElementById("gender").value;
-
-        const specialization =
-          document.getElementById("specialization").value;
-
-        const consultationFee =
-          document.getElementById("consultationFee").value;
-
-        const availableDay =
-          document.getElementById("availableDay").value;
-
-        const startTime =
-          document.getElementById("startTime").value;
-
-        const endTime =
-          document.getElementById("endTime").value;
-
-        const departmentId =
-          document.getElementById("departmentId").value;
-
-        if (
-          !doctorName ||
-          !email ||
-          !phone ||
-          !gender ||
-          !specialization ||
-          !consultationFee ||
-          !availableDay ||
-          !startTime ||
-          !endTime ||
-          !departmentId
-        ) {
-
-          Swal.showValidationMessage(
-            "All fields are required"
-          );
-
-          return false;
-
-        }
-
-        return {
-
-          doctorName,
-
-          email,
-
-          phone,
-
-          gender,
-
-          specialization,
-
-          consultationFee:
-            Number(consultationFee),
-
-          availableDay,
-
-          startTime:
-            startTime + ":00",
-
-          endTime:
-            endTime + ":00",
-
-          departmentId:
-            Number(departmentId),
-
-        };
-
-      },
-
-    });
-
-    if (!formValues)
-      return;
+    if (!result.isConfirmed) return;
 
     try {
 
-      const response =
-        await DoctorsServices.createDoctor(formValues);
+      const response = await DoctorsServices.createDoctor(result.value);
 
-      if (response.status) {
+      console.log(response);
 
-        Swal.fire(
-          "Success",
-          response.message,
-          "success"
-        );
+      Swal.fire(
+        "Success",
+        response.data.message || "Doctor created successfully",
+        "success"
+      );
 
-        loadDoctors();
+      loadDoctors();
 
-      }
+    } catch (error) {
 
-    } catch {
+      console.error(error);
 
       Swal.fire(
         "Error",
-        "Unable to create doctor",
+        error.response?.data?.message || "Unable to create doctor",
         "error"
       );
-
     }
 
-  };
+  });
+
+};
 // =========================
 // Edit Doctor
 // =========================
@@ -336,10 +268,10 @@ const editDoctor = async (doctor) => {
       />
 
       <input
-        id="availableDay"
-        class="swal2-input"
-        value="${doctor.availableDay}"
-        placeholder="Available Day"
+      id="availableDate"
+      type="date"
+      class="swal2-input"
+      value="${doctor.availableDate || ""}"
       />
 
       <input
@@ -375,34 +307,30 @@ const editDoctor = async (doctor) => {
       phone: document.getElementById("phone").value,
       gender: document.getElementById("gender").value,
       specialization: document.getElementById("specialization").value,
-      consultationFee: Number(
-        document.getElementById("consultationFee").value
-      ),
-      availableDay: document.getElementById("availableDay").value,
-      startTime:
-        document.getElementById("startTime").value + ":00",
-      endTime:
-        document.getElementById("endTime").value + ":00",
-      departmentId: Number(
-        document.getElementById("departmentId").value
-      ),
+      consultationFee: Number( document.getElementById("consultationFee").value),
+      availableDate: document.getElementById("availableDate").value,
+      startTime: document.getElementById("startTime").value + ":00",
+      endTime: document.getElementById("endTime").value + ":00",
+      departmentId: Number(document.getElementById("departmentId").value),
     }),
   });
 
   if (!formValues) return;
 
   try {
-    const response = await DoctorsServices.updateDoctor(formValues);
+    const response = await DoctorsServices.updateDoctor(doctor.doctorId, formValues);
 
-    if (response.status) {
-      Swal.fire(
-        "Updated",
-        response.message,
-        "success"
-      );
+    if(response.data){
 
-      loadDoctors();
-    }
+    Swal.fire(
+       "Success",
+       response.message,
+       "success"
+    );
+
+    loadDoctors();
+
+  }
   } catch {
     Swal.fire(
       "Error",
@@ -416,10 +344,11 @@ const editDoctor = async (doctor) => {
 // Delete Doctor
 // =========================
 
-const deleteDoctor = async (id) => {
+const deleteDoctor = async (doctorId) => {
+
   const confirm = await Swal.fire({
     title: "Delete Doctor?",
-    text: "This action cannot be undone",
+    text: "This action cannot be undone.",
     icon: "warning",
     showCancelButton: true,
     confirmButtonText: "Delete",
@@ -428,22 +357,28 @@ const deleteDoctor = async (id) => {
   if (!confirm.isConfirmed) return;
 
   try {
-    const response =
-      await DoctorsServices.deleteDoctor(id);
 
-    if (response.status) {
-      Swal.fire(
-        "Deleted",
-        response.message,
-        "success"
-      );
+    console.log("Deleting...");
 
-      loadDoctors();
-    }
-  } catch {
+    const response = await DoctorsServices.deleteDoctor(doctorId);
+
+    console.log("Delete response:", response);
+
+    await loadDoctors();
+
+    Swal.fire(
+      "Deleted",
+      "Doctor deleted successfully",
+      "success"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
     Swal.fire(
       "Error",
-      "Unable to delete doctor",
+      error.response?.data?.message || "Unable to delete doctor",
       "error"
     );
   }
@@ -453,17 +388,27 @@ const deleteDoctor = async (id) => {
 // Filter
 // =========================
 
-const filtered = doctors.filter((doctor) =>
-  doctor.doctorName
-    .toLowerCase()
-    .includes(search.toLowerCase()) ||
-  doctor.specialization
-    .toLowerCase()
-    .includes(search.toLowerCase()) ||
-  doctor.email
-    .toLowerCase()
-    .includes(search.toLowerCase())
+const filtered = doctors.filter((doctor)=>{
+
+const value = search.toLowerCase();
+
+return (
+
+doctor.doctorName?.toLowerCase().includes(value)
+
+||
+
+doctor.specialization?.toLowerCase().includes(value)
+
+||
+
+doctor.email?.toLowerCase().includes(value)
+
 );
+
+});
+console.log("Doctors state:", doctors);
+console.log("Filtered doctors:", filtered);
 return (
   <div className="space-y-6">
         {/* Header */}
@@ -548,40 +493,40 @@ return (
                   key={doctor.doctorId}
                   className="border-t dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
                 >
-                  <td className="p-4">
+                  <td className="p-3">
                     #{doctor.doctorId}
                   </td>
 
-                  <td className="p-4 font-semibold">
+                  <td className="p-3 font-semibold">
                     {doctor.doctorName}
                   </td>
 
-                  <td className="p-4">
+                  <td className="p-3">
                     {doctor.gender}
                   </td>
 
-                  <td className="p-4">
+                  <td className="p-3">
                     {doctor.specialization}
                   </td>
 
-                  <td className="p-4">
+                  <td className="p-3">
                     {doctor.email}
                   </td>
 
-                  <td className="p-4">
+                  <td className="p-3">
                     {doctor.phone}
                   </td>
 
-                  <td className="p-4">
+                  <td className="p-3">
                     ${doctor.consultationFee}
                   </td>
 
-                  <td className="p-4">
-                    <div>{doctor.availableDay}</div>
+                  <td className="p-3">
+                    <div>{doctor.availableDate}</div>
 
                     <div className="text-xs text-gray-500 dark:text-gray-400">
-                      {doctor.startTime?.substring(0, 5)} -{" "}
-                      {doctor.endTime?.substring(0, 5)}
+                      {doctor.startTime ? doctor.startTime.substring(0,5) : ""} {"--"}
+                      {doctor.endTime ? doctor.endTime.substring(0,5) : ""}
                     </div>
                   </td>
 
@@ -602,10 +547,12 @@ return (
                       </button>
                     </div>
                   </td>
+                  
                 </tr>
               ))
             )}
           </tbody>
+          
         </table>
       </div>
 

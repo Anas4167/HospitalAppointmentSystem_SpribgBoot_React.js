@@ -35,10 +35,10 @@ const Navbar = () => {
     isAuthenticated,
     logout
   } = useAuth();
-console.log("User:", user);
-console.log("Role:", role);
-console.log("Authenticated:", isAuthenticated);
-console.log("Token:", getToken());
+// console.log("User:", user);
+// console.log("Role:", role);
+// console.log("Authenticated:", isAuthenticated);
+// console.log("Token:", getToken());
 
 
 
@@ -143,6 +143,14 @@ console.log("Token:", getToken());
           >
             <Stethoscope className="h-4 w-4" />
             Services
+          </button>
+
+          <button
+            onClick={() => navigate("/contactForm")}
+            className={linkClass("/contactForm")}
+          >
+            <CalendarDays className="h-4 w-4" />
+            Contact Us
           </button>
 
 

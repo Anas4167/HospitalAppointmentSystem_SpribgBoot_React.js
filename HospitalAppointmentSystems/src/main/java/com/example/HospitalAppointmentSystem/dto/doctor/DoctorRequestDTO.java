@@ -44,7 +44,7 @@ public class DoctorRequestDTO {
     private BigDecimal consultationFee;
 
     @NotNull(message = "Available date is required.")
-    @JsonFormat(pattern = "dd/MM/yyyy")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate availableDate;
 
     @NotNull(message = "Start time is required")

@@ -44,12 +44,11 @@ const UsersManagement = () => {
       const response = await UsersServices.getAllUsers();
 
 
-      if(response.data.status){
-
+      if(response.data.data){
 
         const mappedUsers = response.data.data.map(user=>({
 
-          id:user.userId,
+          userId:user.userId,
 
           fullName:user.userName,
 
@@ -117,7 +116,6 @@ const UsersManagement = () => {
 
   const handleCreateUser = ()=>{
 
-
     Swal.fire({
 
       title:"Create User",
@@ -141,20 +139,18 @@ const UsersManagement = () => {
       class="swal2-select"
       >
 
-      <option value="Patient">
-      Patient
+      <option value="PATIENT">
+      PATIENT
       </option>
 
-      <option value="Doctor">
-      Doctor
+      <option value="DOCTOR">
+      DOCTOR
       </option>
-
-      <option value="Admin">
-      Admin
+    
+      <option value="ADMIN">
+      ADMIN
       </option>
-
       </select>
-
 
       <input
       id="password"
@@ -164,125 +160,63 @@ const UsersManagement = () => {
       />
 
       `,
-
-
       showCancelButton:true,
-
       confirmButtonText:"Create",
-
-
       preConfirm:()=>{
-
-
         const userName =
         document.getElementById("userName").value.trim();
-
 
         const email =
         document.getElementById("email").value.trim();
 
-
         const role =
-        document.getElementById("role").value;
-
+        document.getElementById("role").value
 
         const password =
         document.getElementById("password").value;
 
-
-
         if(!userName || !email || !password){
-
           Swal.showValidationMessage(
             "All fields are required"
           );
-
           return false;
-
         }
-
-
-
         return {
-
           userName,
-
           email,
-
           role,
-
-          passwordHash:password
-
+          password:password
         };
-
-
       }
-
-
     })
     .then(async(result)=>{
 
-
       if(!result.isConfirmed)
-
         return;
 
+     try{
 
-
-      try{
-
-
-        const response =
-        await authService.register(
-          result.value
-        );
-
-
-
-        if(response.data.status){
-
+    const response = await authService.register(result.value);
 
           Swal.fire(
-            "Success",
-            response.data.message,
-            "success"
+              "Success",
+              response.data.message,
+              "success"
           );
-
 
           fetchData();
 
+      }catch(error){
+
+              Swal.fire(
+                  "Error",
+                  error.response?.data?.message ||
+                  "Unable to create user",
+                  "error"
+              );
 
         }
-        else{
-
-
-          Swal.fire(
-            "Error",
-            response.data.message,
-            "error"
-          );
-
-
-        }
-
-
-      }
-      catch(error){
-
-
-        Swal.fire(
-          "Error",
-          error.response?.data?.message ||
-          "Unable to create user",
-          "error"
-        );
-
-
-      }
-
-
     });
-
 
   };
 
@@ -319,16 +253,16 @@ const UsersManagement = () => {
 
       <select id="edit-role" class="swal2-select">
 
-      <option ${user.role==="Admin"?"selected":""}>
-      Admin
+      <option ${user.role==="ADMIN"?"selected":""}>
+      ADMIN
       </option>
 
-      <option ${user.role==="Doctor"?"selected":""}>
-      Doctor
+      <option ${user.role==="DOCTOR"?"selected":""}>
+      DOCTOR
       </option>
 
-      <option ${user.role==="Patient"?"selected":""}>
-      Patient
+      <option ${user.role==="PATIENT"?"selected":""}>
+      PATIENT
       </option>
 
 
@@ -349,7 +283,7 @@ const UsersManagement = () => {
         return {
 
 
-          userId:user.id,
+          userId:user.userId,
 
 
           userName:
@@ -364,7 +298,7 @@ const UsersManagement = () => {
           document.getElementById("edit-role").value,
 
 
-          passwordHash:"Password1"
+          password:"Password1"
 
 
         };
@@ -383,15 +317,9 @@ const UsersManagement = () => {
 
 
       try{
+        const response = await UsersServices.updateUser(user.userId, result.value);
 
-
-        const response =
-        await UsersServices.updateUser(
-          result.value
-        );
-
-
-        if(response.data.status){
+        if(response.data.data){
 
           Swal.fire(
             "Success",
@@ -430,73 +358,55 @@ const UsersManagement = () => {
   // ===============================
 
 
-  const handleDeleteUser = async(id)=>{
+const handleDeleteUser = async(id)=>{
 
+    const confirm = await Swal.fire({
 
-    const confirm =
-    await Swal.fire({
+        title:"Delete user?",
 
-      title:"Delete user?",
+        text:"This action cannot be undone.",
 
-      text:"This action cannot be undone.",
+        icon:"warning",
 
-      icon:"warning",
+        showCancelButton:true,
 
-      showCancelButton:true,
-
-      confirmButtonText:"Delete"
-
+        confirmButtonText:"Delete"
 
     });
 
 
-
     if(!confirm.isConfirmed)
-
-      return;
-
+        return;
 
 
     try{
 
-
-      const response =
-      await UsersServices.deleteUser(id);
-
-
-
-      if(response.data.status){
+        const response = await UsersServices.deleteUser(id);
 
 
         Swal.fire(
-          "Deleted",
-          response.data.message,
-          "success"
+            "Deleted",
+            response.data.message,
+            "success"
         );
 
 
         fetchData();
 
 
-      }
-
-
     }
     catch(error){
 
-
-      Swal.fire(
-        "Error",
-        error.response?.data?.message ||
-        "Unable to delete user",
-        "error"
-      );
-
+        Swal.fire(
+            "Error",
+            error.response?.data?.message ||
+            "Unable to delete user",
+            "error"
+        );
 
     }
 
-
-  };
+};
     // ===============================
   // FILTER USERS
   // ===============================
@@ -520,7 +430,7 @@ const UsersManagement = () => {
 
       ||
 
-      user.id
+      user.userId
       .toString()
       .includes(search);
 
@@ -861,7 +771,7 @@ const UsersManagement = () => {
 
               <tr
 
-              key={user.id}
+              key={user.userId}
 
               className="
               border-b
@@ -882,7 +792,7 @@ const UsersManagement = () => {
                 font-bold
                 ">
 
-                  #{user.id}
+                  #{user.userId}
 
                 </td>
 
@@ -1045,12 +955,7 @@ const UsersManagement = () => {
 
 
 
-                  <button
-
-                  onClick={()=>
-                    handleDeleteUser(user.id)
-                  }
-
+                  <button onClick={()=>handleDeleteUser(user.userId)}
 
                   className="
                   flex

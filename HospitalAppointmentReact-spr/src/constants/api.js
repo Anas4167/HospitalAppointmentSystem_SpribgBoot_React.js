@@ -49,5 +49,11 @@ APPOINTMENTS: {
     UPDATE: (id) => `/appointments/${id}`,
     DELETE: (id) => `/appointments/${id}`,
 },
+CONTACTS: {
+    ALL: "/contacts",
+    BY_ID: (id) => `/contacts/${id}`,
+    CREATE: "/contacts",
+    DELETE: (id) => `/contacts/${id}`,
+  },
 
 };

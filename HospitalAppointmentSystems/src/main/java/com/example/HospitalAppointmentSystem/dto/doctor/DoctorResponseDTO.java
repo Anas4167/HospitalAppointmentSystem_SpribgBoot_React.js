@@ -29,7 +29,7 @@ public class DoctorResponseDTO {
 
     private BigDecimal consultationFee;
 
-    @JsonFormat(pattern = "dd/MM/yyyy")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate availableDate;
 
     private LocalTime startTime;

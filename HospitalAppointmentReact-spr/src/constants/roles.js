@@ -6,6 +6,7 @@ import {
   UserRound,
   CalendarDays,
   UserCircle,
+  Mail,
 } from 'lucide-react'
 
 export const ROLES = {
@@ -57,6 +58,12 @@ export const NAV_ITEMS = [
     icon: UserCircle,
     roles: [ROLES.ADMIN, ROLES.DOCTOR, ROLES.PATIENT],
   },
+  {
+  label: "Contact",
+  path: "/contact",
+  icon: Mail,
+  roles: [ROLES.ADMIN, ROLES.DOCTOR, ROLES.PATIENT],
+},
 ]
 
 export const getNavItemsForRole = (role) =>

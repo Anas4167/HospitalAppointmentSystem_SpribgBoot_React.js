@@ -1,10 +1,12 @@
 package com.example.HospitalAppointmentSystem.exception;
 
+import com.example.HospitalAppointmentSystem.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -139,7 +141,7 @@ public class GlobalExceptionHandler {
 
             response.put(
                     "message",
-                    "availableDate format is incorrect. Use dd/MM/yyyy"
+                    "availableDate format is incorrect. Use yyyy-MM-dd"
             );
 
 
@@ -163,7 +165,7 @@ public class GlobalExceptionHandler {
 
             response.put(
                     "message",
-                    "Date and time format is incorrect. Use dd/MM/yyyy HH:mm"
+                    "Date and time format is incorrect. Use yyyy-MM-dd HH:mm"
             );
 
 
@@ -182,6 +184,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .badRequest()
                 .body(response);
+    }
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    public ResponseEntity<ApiResponse<String>> handleAccessDenied(
+            AuthorizationDeniedException ex) {
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ApiResponse<>(
+                        "You do not have permission to access this resource.",
+                        null
+                ));
     }
 
 

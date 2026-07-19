@@ -5,14 +5,8 @@ import useAuth from "../../hooks/useAuth";
 
 
 const Login = () => {
-
-
     const navigate = useNavigate();
-
-
     const { login } = useAuth();
-
-
 
     const [form,setForm] = useState({
 
@@ -21,27 +15,12 @@ const Login = () => {
 
     });
 
-
-
-
-
     const handleChange=(e)=>{
-
-
         setForm({
-
             ...form,
-
             [e.target.name]:e.target.value
-
         });
-
-
     };
-
-
-
-
 
 const handleLogin = async (e) => {
 
@@ -61,14 +40,8 @@ const handleLogin = async (e) => {
             error.response?.data?.message ||
             "Login failed"
         );
-
     }
-
 };
-
-
-
-
 
 return (
 
@@ -125,12 +98,22 @@ className="w-full rounded-xl border p-3"
 
 />
 
+<button
+onClick={()=>navigate("/forgot-password")} 
+className="mt-5 text-blue-600">
+    Forgot Password?
+</button> <br />
 
+<button
+onClick={()=>navigate("/register")} 
+className="mt-5 text-blue-600">
+    register
+</button>
 
 
 <button
 type="submit"
-className="w-full rounded-xl bg-primary py-3"
+className="w-full rounded-xl bg-blue-600 text-white py-3"
 >
 Login
 </button>
@@ -140,18 +123,6 @@ Login
 </form>
 
 
-
-<button
-
-onClick={()=>navigate("/forgot-password")}
-
-className="mt-5 text-primary"
-
->
-
-Forgot Password?
-
-</button>
 
 
 
