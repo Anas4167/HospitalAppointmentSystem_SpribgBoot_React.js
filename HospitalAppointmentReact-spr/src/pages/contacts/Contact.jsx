@@ -6,9 +6,10 @@ import {
   User,
   MapPin,
   MessageSquare,
+  Trash2,
 } from "lucide-react";
 import Swal from "sweetalert2";
-import ContactServices from "../../services/Contact";
+import ContactServices from "../../Services/Contact";
 
 
 const Contacts = () => {
@@ -47,6 +48,47 @@ const Contacts = () => {
   useEffect(() => {
     loadContacts();
   }, []);
+
+  //delete
+  const handleDelete = async (id) => {
+
+  const result = await Swal.fire({
+    title: "Delete Contact?",
+    text: "Are you sure you want to delete this contact message?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#dc2626",
+    cancelButtonColor: "#6b7280",
+    confirmButtonText: "Yes, Delete",
+    cancelButtonText: "Cancel",
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+
+    const response = await ContactServices.deleteContact(id);
+
+    Swal.fire(
+      "Deleted!",
+      response.data.message || "Contact deleted successfully.",
+      "success"
+    );
+
+    loadContacts();
+
+  } catch (error) {
+
+    Swal.fire(
+      "Error",
+      error.response?.data?.message ||
+      "Unable to delete contact.",
+      "error"
+    );
+
+  }
+
+};
 
 
   // Filter
@@ -149,6 +191,9 @@ const Contacts = () => {
               <th className="p-4 text-left">
                 Date
               </th>
+              <th className="p-4 text-center">
+                Actions
+                </th>
 
             </tr>
 
@@ -161,7 +206,7 @@ const Contacts = () => {
               <tr>
 
                 <td
-                  colSpan="7"
+                  colSpan="8"
                   className="text-center p-10"
                 >
                   Loading contacts...
@@ -221,6 +266,16 @@ const Contacts = () => {
                       {new Date(contact.createdDate).toLocaleTimeString()}
                     </div>
                   </td>
+
+                  <td className="p-4 text-center">
+                  <button
+                    onClick={() => handleDelete(contact.contactId)}
+                    className="rounded-lg bg-red-600 p-2 text-white hover:bg-red-700 transition"
+                    title="Delete Contact"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </td>
 
                 </tr>
 

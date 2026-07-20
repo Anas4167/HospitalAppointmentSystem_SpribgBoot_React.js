@@ -101,7 +101,6 @@ function Booking() {
         "success"
       );
 
-      navigate("/appointments");
     } catch (error) {
       console.error(error);
 

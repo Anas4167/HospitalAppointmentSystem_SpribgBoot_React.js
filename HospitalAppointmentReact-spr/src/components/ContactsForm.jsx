@@ -10,7 +10,7 @@ import {
 
 import Swal from "sweetalert2";
 
-import ContactServices from "../../Services/Contacts";
+import ContactServices from "../Services/Contact";
 
 
 function ContactsForm() {
@@ -74,74 +74,33 @@ function ContactsForm() {
 
 
 
-    try {
+  try {
 
+  const response = await ContactServices.createContact(form);
 
-      const response =
-        await ContactServices.createContact(form);
+  console.log("CREATE CONTACT RESPONSE:", response.data);
 
+  Swal.fire(
+    "Success",
+    response.data.message ||
+    "Your message has been sent successfully.",
+    "success"
+  );
 
+  setForm(initialForm);
 
-      console.log(
-        "CREATE CONTACT RESPONSE:",
-        response.data
-      );
+} catch (error) {
 
+  console.error("CONTACT CREATE ERROR:", error.response);
 
+  Swal.fire(
+    "Error",
+    error.response?.data?.message ||
+    "Unable to send message.",
+    "error"
+  );
 
-      if(response.data.status){
-
-
-        Swal.fire(
-          "Success",
-          response.data.message ||
-          "Your message has been sent successfully.",
-          "success"
-        );
-
-
-        setForm(initialForm);
-
-
-      }
-      else{
-
-
-        Swal.fire(
-          "Error",
-          response.data.message ||
-          "Failed to send message.",
-          "error"
-        );
-
-
-      }
-
-
-
-
-    } catch(error){
-
-
-      console.error(
-        "CONTACT CREATE ERROR:",
-        error.response
-      );
-
-
-      Swal.fire(
-
-        "Error",
-
-        error.response?.data?.message ||
-        "Unable to send message.",
-
-        "error"
-
-      );
-
-
-    }
+}
 
   };
 

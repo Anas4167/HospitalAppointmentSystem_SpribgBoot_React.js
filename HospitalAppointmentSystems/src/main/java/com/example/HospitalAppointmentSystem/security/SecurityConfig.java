@@ -47,7 +47,7 @@ public class SecurityConfig {
                                 ).permitAll()
 
 
-// Authenticated APIs
+                             // Authenticated APIs
                                 .requestMatchers(
                                         "/api/auth/change-password",
                                         "/api/auth/me"
