@@ -308,6 +308,7 @@ Each role has different permissions based on the application's authorization rul
 The Login page allows registered users to securely access the Hospital Appointment Management System using their email address and password. Authentication is implemented using Spring Security and JWT.
 
 ![Login Page](screenshots/login-page.png)
+![alt text](image-1.png)
 
 ---
 
