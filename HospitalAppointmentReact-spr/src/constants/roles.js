@@ -38,7 +38,7 @@ export const NAV_ITEMS = [
     label: 'Doctors',
     path: '/doctors',
     icon: Stethoscope,
-    roles: [ROLES.ADMIN],
+    roles: [ROLES.ADMIN,],
   },
   {
     label: 'Patients',
@@ -50,7 +50,7 @@ export const NAV_ITEMS = [
     label: 'Appointments',
     path: '/appointments',
     icon: CalendarDays,
-    roles: [ROLES.ADMIN],
+    roles: [ROLES.ADMIN, ROLES.DOCTOR],
   },
   {
     label: 'Profile',
@@ -62,7 +62,7 @@ export const NAV_ITEMS = [
   label: "Contact",
   path: "/contact",
   icon: Mail,
-  roles: [ROLES.ADMIN],
+  roles: [ROLES.ADMIN,],
 },
 ]
 
