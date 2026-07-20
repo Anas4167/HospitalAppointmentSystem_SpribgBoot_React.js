@@ -245,45 +245,72 @@ http://localhost:5173
 
 ### Authentication
 
-- POST `/api/Users/register`
-- POST `/api/Users/login`
-- POST `/api/Users/change-password`
-- POST `/api/Users/forgot-password`
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Login and receive JWT token |
+| POST | `/auth/forgot-password` | Reset password |
+| POST | `/auth/change-password` | Change current password |
+| GET | `/auth/me` | Get authenticated user's profile |
 
 ### Users
 
-- GET `/api/Users/all`
-- GET `/api/Users/{id}`
-- PUT `/api/Users/update`
-- DELETE `/api/Users/delete/{id}`
+| Method | Endpoint |
+|--------|----------|
+| GET | `/users` |
+| GET | `/users/{id}` |
+| POST | `/users` |
+| PUT | `/users/{id}` |
+| DELETE | `/users/{id}` |
 
 ### Departments
 
-- GET `/api/Departments/all`
-- POST `/api/Departments`
-- PUT `/api/Departments/update`
-- DELETE `/api/Departments/delete/{id}`
+| Method | Endpoint |
+|--------|----------|
+| GET | `/departments` |
+| GET | `/departments/{id}` |
+| POST | `/departments` |
+| PUT | `/departments/{id}` |
+| DELETE | `/departments/{id}` |
 
 ### Doctors
 
-- GET `/api/Doctors/all`
-- POST `/api/Doctors`
-- PUT `/api/Doctors/update`
-- DELETE `/api/Doctors/delete/{id}`
+| Method | Endpoint |
+|--------|----------|
+| GET | `/doctors` |
+| GET | `/doctors/{id}` |
+| POST | `/doctors` |
+| PUT | `/doctors/{id}` |
+| DELETE | `/doctors/{id}` |
 
 ### Patients
 
-- GET `/api/Patients/all`
-- POST `/api/Patients`
-- PUT `/api/Patients/update`
-- DELETE `/api/Patients/delete/{id}`
+| Method | Endpoint |
+|--------|----------|
+| GET | `/patients` |
+| GET | `/patients/{id}` |
+| POST | `/patients` |
+| PUT | `/patients/{id}` |
+| DELETE | `/patients/{id}` |
 
 ### Appointments
 
-- GET `/api/Appointments/all`
-- POST `/api/Appointments`
-- PUT `/api/Appointments/update`
-- DELETE `/api/Appointments/delete/{id}`
+| Method | Endpoint |
+|--------|----------|
+| GET | `/appointments` |
+| GET | `/appointments/{id}` |
+| POST | `/appointments` |
+| PUT | `/appointments/{id}` |
+| DELETE | `/appointments/{id}` |
+
+### Contacts
+
+| Method | Endpoint |
+|--------|----------|
+| GET | `/contacts` |
+| GET | `/contacts/{id}` |
+| POST | `/contacts` |
+| DELETE | `/contacts/{id}` |
 
 ---
 
