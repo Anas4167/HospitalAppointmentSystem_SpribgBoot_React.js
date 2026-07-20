@@ -60,7 +60,7 @@ const Navbar = () => {
   const mobileLinkClass = (path) =>
     `flex w-full items-center gap-3 px-6 py-4 transition ${
       location.pathname === path
-        ? "bg-primary text-primary-foreground"
+        ? "bg-blue-500 text-primary-foreground"
         : "hover:bg-accent hover:text-accent-foreground"
     }`;
 
@@ -364,8 +364,7 @@ const Navbar = () => {
 
 
           <button
-            onClick={() => {
-              navigate("/services");
+            onClick={() => {navigate("/services");
               setIsOpen(false);
             }}
             className={mobileLinkClass("/services")}
@@ -375,6 +374,16 @@ const Navbar = () => {
 
             Services
 
+          </button>
+
+          <button
+            onClick={() => {navigate("/contactForm")
+              setIsOpen(false);
+            }}
+            className={mobileLinkClass("/contactForm")}
+          >
+            <CalendarDays className="h-5 w-5" />
+            Contact Us
           </button>
 
 

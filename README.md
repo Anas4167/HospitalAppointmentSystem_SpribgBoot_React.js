@@ -301,6 +301,24 @@ Each role has different permissions based on the application's authorization rul
 
 ---
 
+# Screenshots
+
+## Login Page
+
+The Login page allows registered users to securely access the Hospital Appointment Management System using their email address and password. Authentication is implemented using Spring Security and JWT.
+
+![Login Page](screenshots/login-page.png)
+
+---
+
+## Admin Dashboard
+
+The Administrator Dashboard provides an overview of the hospital system, including total users, doctors, patients, departments, and appointments. Administrators can quickly navigate to different management modules through the sidebar.
+
+![Admin Dashboard](screenshots/admin-dashboard.png)
+
+---
+
 ## License
 
 This project was developed for educational purposes.
